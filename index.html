@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Kākāpō's Advanced Physics Journey — Core 50</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Macron-verified typography: Lora (serif headings) + Inter (UI & body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* QA Phase 6: Guaranteed smooth mobile vertical scrolling */
+        html, body, .scroll-area, .scroll-area *, .game-btn {
+            touch-action: pan-y !important;
+        }
+
+        html, body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #ecf7f2;
+            color: #134e4a;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Macron-Safe Serif Heading Lock (Playbook Lesson 3 / Phase 2) */
+        .font-serif-heading, h1, h2, h3 {
+            font-family: 'Lora', Georgia, serif;
+            font-weight: 700 !important;
+            font-synthesis: none;
+            line-height: 1.25;
+        }
+
+        /* Soft Pounamu / Aotearoa Fern-Mist Botanical Grid (Phase 1) */
+        .pounamu-grid {
+            background-color: #ecf7f2;
+            background-size: 52px 52px;
+            background-image:
+                radial-gradient(circle, rgba(16, 185, 129, 0.16) 2px, transparent 2px),
+                linear-gradient(to right, rgba(13, 148, 136, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(13, 148, 136, 0.04) 1px, transparent 1px);
+            z-index: 0;
+        }
+
+        /* Ambient Animations */
+        .animate-float { animation: float 3.2s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float { 0% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-12px) scale(1.03); } 100% { transform: translateY(0px) scale(1); } }
+
+        .animate-bounce-fast { animation: bounce-fast 0.55s infinite; }
+        @keyframes bounce-fast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+
+        .animate-pulse-glow { animation: pulse-glow 2.4s infinite alternate; }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.25); }
+            100% { box-shadow: 0 0 26px rgba(13, 148, 136, 0.55); }
+        }
+
+        /* Tactile Game Buttons */
+        .game-btn {
+            box-shadow: 0 5px 0px rgba(15, 76, 58, 0.18);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(5px) !important;
+            box-shadow: 0 0px 0px rgba(15, 76, 58, 0.18) !important;
+        }
+        .level-locked {
+            filter: grayscale(85%) opacity(0.65);
+            pointer-events: none;
+        }
+
+        /* Gentle Error Shake */
+        .error-shake { animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+            40%, 60% { transform: translate3d(7px, 0, 0); }
+        }
+
+        /* Screen Slide Transitions */
+        .screen-container {
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.55s ease-in-out;
+        }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+        /* Confetti Particles */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            animation: pop 0.85s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            z-index: 120;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.45) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* Mastery-Driven Progress Stars (Phase 7) */
+        .star-filled {
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 5px rgba(245, 158, 11, 0.75));
+            transform: scale(1.12);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .star-empty {
+            filter: grayscale(100%) opacity(0.28);
+            transform: scale(0.9);
+            transition: all 0.3s;
+        }
+
+        /* Mobile Scroll Container */
+        .scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area::-webkit-scrollbar { width: 8px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(16, 185, 129, 0.08); border-radius: 8px; }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(13, 148, 136, 0.45);
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        /* Active TTS Amber Halo (Phase 3) */
+        .tts-active {
+            box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.48) !important;
+            border-color: #f59e0b !important;
+            transform: scale(1.015);
+            transition: all 0.25s ease-in-out;
+        }
+
+        /* Speech Bubble Pointer */
+        .speech-bubble { position: relative; }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 18px 18px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 22px 22px 0;
+            border-style: solid;
+            border-color: #6ee7b7 transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 0;
+        }
+
+        /* Subtle Ambient Physics + Fern-Mist Motifs */
+        .ambient-motif {
+            position: absolute;
+            opacity: 0.22;
+            animation: drift 28s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            font-size: 4.5rem;
+        }
+        @keyframes drift {
+            from { transform: rotate(0deg) translateX(6vw) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(6vw) rotate(-360deg); }
+        }
+
+        .pounamu-sun {
+            position: absolute;
+            top: 10%;
+            right: 8%;
+            width: 110px;
+            height: 110px;
+            background: radial-gradient(circle, #fde68a 0%, #fbbf24 70%, transparent 100%);
+            border-radius: 50%;
+            opacity: 0.55;
+            box-shadow: 0 0 60px rgba(251, 191, 36, 0.45);
+            animation: pulse-sun 4s infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes pulse-sun {
+            0% { transform: scale(1); opacity: 0.45; }
+            100% { transform: scale(1.1); opacity: 0.65; }
+        }
+
+        #level-visual div { font-size: 3.5rem !important; line-height: 1 !important; }
+        @media (min-width: 640px) { #level-visual div { font-size: 4.75rem !important; } }
+    </style>
+</head>
+<body>
+
+    <!-- Soft Pounamu Botanical Grid Background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden pounamu-grid">
+        <div class="pounamu-sun"></div>
+        <div class="ambient-motif" style="top: 22%; left: 14%; animation-duration: 36s;">🌿</div>
+        <div class="ambient-motif" style="bottom: 26%; right: 18%; animation-duration: 44s; animation-direction: reverse;">⚛️</div>
+        <div class="ambient-motif" style="top: 62%; left: 10%; animation-duration: 30s;">🧭</div>
+        <div class="absolute bottom-0 w-full h-1/3 bg-gradient-to-t from-emerald-200/45 via-teal-100/20 to-transparent"></div>
+    </div>
+
+    <!-- Aotearoa Wildlife SVG Templates (Solid-fill geometry, zero <defs> or ID collisions) -->
+    <template id="svg-kakapo">
+        <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl" aria-label="Kākāpō">
+            <path d="M25,88 Q10,98 18,108 Q32,102 42,92 Z" fill="#3f6212"/>
+            <ellipse cx="60" cy="68" rx="36" ry="38" fill="#5b8434"/>
+            <path d="M32,58 C24,78 40,98 62,92 C52,82 48,68 48,54 Z" fill="#466b24"/>
+            <path d="M38,68 Q45,70 42,76 M44,78 Q51,80 48,85" stroke="#a3c962" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <ellipse cx="70" cy="76" rx="18" ry="22" fill="#84a942" opacity="0.65"/>
+            <circle cx="62" cy="39" r="23" fill="#6b963d"/>
+            <ellipse cx="54" cy="40" rx="11" ry="12" fill="#a9c66c"/>
+            <ellipse cx="72" cy="40" rx="11" ry="12" fill="#a9c66c"/>
+            <circle cx="54" cy="39" r="4" fill="#1c1917"/>
+            <circle cx="55.3" cy="37.7" r="1.4" fill="#ffffff"/>
+            <circle cx="72" cy="39" r="4" fill="#1c1917"/>
+            <circle cx="73.3" cy="37.7" r="1.4" fill="#ffffff"/>
+            <path d="M58,43 Q63,56 68,43 Q63,40 58,43 Z" fill="#d6ccb2" stroke="#78716c" stroke-width="1"/>
+            <path d="M56,47 L46,49 M56,50 L48,54 M70,47 L80,49 M70,50 L78,54" stroke="#d9f99d" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M48,103 L45,112 M52,104 L52,112 M70,103 L68,112 M74,104 L76,112" stroke="#57534e" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+    </template>
+    <template id="svg-kekeno"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Kekeno"><path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/><path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/><circle cx="65" cy="35" r="3" fill="#000"/><circle cx="66" cy="34" r="1" fill="#fff"/><circle cx="80" cy="32" r="4" fill="#1a1a1a"/><path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></template>
+    <template id="svg-kiwi"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Kiwi"><path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/><circle cx="25" cy="45" r="15" fill="#5c4033"/><path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="20" cy="42" r="2.5" fill="#000"/><circle cx="20.8" cy="41.2" r="0.9" fill="#fff"/></svg></template>
+    <template id="svg-huntaway"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Huntaway"><path d="M30,90 L30,50 C30,30 50,30 60,35 C75,40 85,50 85,70 L85,90 Z" fill="#1c1917"/><path d="M60,65 C75,65 85,75 85,90 L60,90 Z" fill="#c47029"/><circle cx="55" cy="40" r="4" fill="#c47029"/><path d="M75,55 C85,55 85,65 85,70 C75,70 70,65 75,55 Z" fill="#c47029"/><path d="M35,35 C25,45 25,60 35,55 Z" fill="#1c1917"/><circle cx="85" cy="55" r="3" fill="#000"/><circle cx="65" cy="45" r="2.5" fill="#fff"/><circle cx="66" cy="45" r="1.5" fill="#000"/></svg></template>
+    <template id="svg-kea"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Kea"><path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/><ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/><path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/><path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/><circle cx="60" cy="35" r="18" fill="#5e6b45"/><path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/><circle cx="65" cy="32" r="2.5" fill="#000"/><circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/></svg></template>
+    <template id="svg-whio"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Whio"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/><circle cx="75" cy="40" r="15" fill="#5A6B7C"/><path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/><path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/><circle cx="78" cy="35" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-tui"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Tūī"><path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A2B3C"/><circle cx="55" cy="60" r="6" fill="#FFF"/><circle cx="65" cy="35" r="2.2" fill="#000"/><path d="M68,32 Q85,35 68,40 Z" fill="#111"/></svg></template>
+    <template id="svg-ruru"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Ruru"><ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/><circle cx="50" cy="35" r="22" fill="#4A3020"/><circle cx="40" cy="35" r="8" fill="#F4C430"/><circle cx="60" cy="35" r="8" fill="#F4C430"/><circle cx="40" cy="35" r="3" fill="#000"/><circle cx="60" cy="35" r="3" fill="#000"/><path d="M45,45 L55,45 L50,55 Z" fill="#111"/></svg></template>
+    <template id="svg-takahe"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Takahē"><ellipse cx="45" cy="60" rx="35" ry="30" fill="#204070"/><ellipse cx="70" cy="40" rx="15" ry="18" fill="#204070"/><path d="M80,30 Q95,45 80,55 Z" fill="#C03030"/><circle cx="75" cy="35" r="2.5" fill="#000"/><path d="M35,80 L35,95 M55,80 L55,95" stroke="#C03030" stroke-width="4"/></svg></template>
+    <template id="svg-piwakawaka"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl" aria-label="Pīwakawaka"><path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/><path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/><ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/><path d="M75,45 L85,42 L78,50 Z" fill="#333"/><circle cx="65" cy="40" r="3" fill="#000"/><circle cx="66" cy="39" r="1" fill="#fff"/><path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/><path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/><path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/></svg></template>
+
+    <!-- QA Phase 6: 5-Control Top-Right Utility Bar (172px at 320px; sm:w-12 sm:h-12 on desktop) -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex items-center gap-1 sm:gap-2.5 pointer-events-auto">
+        <button id="btn-speed" type="button" class="game-btn bg-teal-600 hover:bg-teal-500 text-white rounded-full w-[44px] h-7 sm:w-auto sm:px-3.5 sm:h-12 flex items-center justify-center text-[11px] sm:text-sm font-bold border-2 sm:border-4 border-white shadow-lg whitespace-nowrap" title="Speech Speed (Normal 0.96× / Steady 0.84× / Brisk 1.08×)">0.96×</button>
+        <button id="btn-sfx" type="button" data-silent-click="true" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-lg" title="Sound Effects: ON" aria-label="Toggle Sound Effects">🔔</button>
+        <button id="btn-music" type="button" data-silent-click="true" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-lg" title="Background Music: OFF" aria-label="Toggle Background Music">🎵</button>
+        <button id="btn-speech" type="button" data-silent-click="true" class="game-btn bg-teal-700 hover:bg-teal-600 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-lg" title="Read Aloud / Stop" aria-label="Read Aloud">🔊</button>
+        <button id="btn-educator" type="button" class="game-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-lg" title="Educator Notes & Voice Settings" aria-label="Educator Notes">💡</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-12 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-4 sm:p-6 rounded-3xl shadow-xl border-4 border-emerald-300 mb-3.5 sm:mb-5 text-center max-w-3xl mx-3 sm:mx-4 z-10 shrink-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400"></div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+                <div id="hub-kakapo-badge" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center bg-emerald-50 rounded-full border-2 border-emerald-200 p-1"></div>
+                <div class="text-center sm:text-left">
+                    <div class="inline-flex flex-wrap items-center justify-center sm:justify-start gap-1.5 bg-emerald-100 text-emerald-900 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-1.5">
+                        <span>🌿 Ages 10–12</span>
+                        <span>•</span>
+                        <span>NZC Levels 3–4</span>
+                    </div>
+                    <!-- Macron-safe heading with pt-1.5 pb-0.5 so macrons never clip -->
+                    <h1 class="font-serif-heading text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-600 pt-1.5 pb-0.5 drop-shadow-sm">Kākāpō's Advanced Physics Journey</h1>
+                    <p class="text-teal-900/85 text-sm sm:text-base font-semibold mt-1" id="hub-instruction">Kia ora, Junior Physicist! Investigate forces, waves, energy, and spacetime across Aotearoa.</p>
+                </div>
+            </div>
+
+            <!-- Hub Controls: Dual Mastery Tracker + QA Unlock All -->
+            <div class="mt-3.5 pt-3 border-t border-emerald-100 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <span id="hub-progress-badge" class="bg-emerald-700 text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full shadow-sm">0 / 50 Concepts • 0 / 10 Stages</span>
+                <button id="btn-qa-unlock" type="button" class="game-btn bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">🔓 QA Unlock All: OFF</button>
+            </div>
+        </div>
+
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 relative z-10 w-full max-w-4xl px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-36 sm:pb-16 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-16 sm:pt-20 pointer-events-none">
+
+        <!-- QA Phase 6: Top-left stack capped at max-w-[40%] (128px at 320px -> >=36px clearance) -->
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3 pointer-events-auto max-w-[40%] sm:max-w-[46%]">
+            <button id="btn-back" type="button" class="game-btn bg-rose-500 hover:bg-rose-400 text-white rounded-full px-2.5 py-1 sm:px-5 sm:py-2.5 font-bold text-xs sm:text-base border-2 sm:border-4 border-white whitespace-nowrap shadow-lg">⬅️ Map</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-1.5 sm:px-3 py-0.5 sm:py-1.5 flex items-center gap-0.5 sm:gap-1 shadow-md border-2 border-emerald-200 min-h-[24px] sm:min-h-[40px]" aria-label="Stage mastery progress"></div>
+        </div>
+
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start px-3 sm:px-8 pt-4 sm:pt-6 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-3xl mx-auto">
+                <!-- Stage & Concept Badge -->
+                <div id="level-stage-badge" class="mb-2.5 px-3.5 py-1 rounded-full bg-emerald-100/95 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-bold tracking-wide shadow-sm"></div>
+
+                <!-- Speech Bubble Prompt (Keyboard accessible + Tap to Toggle Read-Aloud) -->
+                <div id="instruction-box" role="button" tabindex="0" data-silent-click="true" class="speech-bubble bg-white p-4 sm:p-7 rounded-3xl shadow-xl border-4 border-emerald-300 text-center w-full mb-7 sm:mb-9 transition-all duration-300 z-20 cursor-pointer focus:outline-none focus:ring-4 focus:ring-amber-300" title="Tap or press Enter to read aloud">
+                    <p id="level-instruction" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed"></p>
+                </div>
+
+                <!-- Character + Visual Row -->
+                <div class="flex items-center justify-center gap-4 sm:gap-8 mb-5 sm:mb-7 z-10">
+                    <div id="level-character" class="transform scale-95 sm:scale-105 origin-bottom filter drop-shadow-xl"></div>
+                    <div id="level-visual" class="bg-white/95 p-4 sm:p-6 rounded-full shadow-lg border-4 border-emerald-200 font-bold text-slate-800 text-center flex items-center justify-center min-w-[92px] min-h-[92px] sm:min-w-[116px] sm:min-h-[116px] transition-transform duration-200 animate-pulse-glow"></div>
+                </div>
+
+                <!-- Diagnostic Field Clue / Schema Takeaway Banner + Replay + Self-Paced Advance (Phase 3) -->
+                <div id="feedback-banner" aria-live="polite" class="hidden w-full mb-4 px-4 py-3.5 rounded-2xl border-2 text-sm sm:text-base font-semibold leading-snug shadow-md transition-all duration-300">
+                    <div class="flex items-start gap-2.5">
+                        <span id="feedback-icon" class="text-lg shrink-0 mt-0.5"></span>
+                        <p id="feedback-text" class="flex-1 text-left"></p>
+                        <button id="btn-listen-feedback" type="button" data-silent-click="true" class="shrink-0 bg-white/90 hover:bg-white text-emerald-900 border-2 border-emerald-200 rounded-full w-9 h-9 flex items-center justify-center text-base shadow-sm" title="Replay feedback audio" aria-label="Replay feedback audio">🔊</button>
+                    </div>
+                    <div id="feedback-advance-wrap" class="hidden mt-3 pt-2.5 border-t border-emerald-200/80 flex justify-end">
+                        <button id="btn-advance-question" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base px-5 py-2 rounded-full border-2 border-white shadow-md">Next Inquiry →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tactile Pastel Option Cards with Individual Listen Buttons -->
+            <div id="level-options" class="flex flex-col w-full max-w-2xl gap-3.5 sm:gap-4 shrink-0 px-1"></div>
+
+            <!-- QA Phase 6: Explicit h-[45svh] bottom scroll cushion -->
+            <div class="w-full h-[45svh] shrink-0 pointer-events-none"></div>
+        </div>
+
+        <!-- Question Transition Overlay -->
+        <div id="loading-overlay" class="absolute inset-0 bg-emerald-950/35 backdrop-blur-sm z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none">
+            <div class="text-5xl animate-spin mb-3">⚛️</div>
+            <h3 class="font-serif-heading text-xl sm:text-2xl text-emerald-900 bg-white/95 px-7 py-2.5 rounded-full shadow-2xl border-4 border-emerald-300">Next Field Investigation...</h3>
+        </div>
+    </div>
+
+    <!-- LEVEL COMPLETE MODAL -->
+    <div id="modal-success" role="dialog" aria-modal="true" aria-labelledby="success-title" class="absolute inset-0 bg-emerald-950/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-7 sm:p-9 rounded-3xl shadow-2xl border-8 border-emerald-400 text-center max-w-md mx-4 transform transition-transform scale-90" id="success-box">
+            <div class="text-6xl mb-3 animate-bounce">🌿⚛️⭐</div>
+            <h2 class="font-serif-heading text-2xl sm:text-3xl text-emerald-800 pt-1 pb-0.5 mb-3" id="success-title">Ka pai! Stage Complete!</h2>
+            <p class="text-base sm:text-lg font-semibold text-slate-700 mb-6" id="success-msg">You mastered all five physics principles in this field stage.</p>
+            <button id="btn-next" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg sm:text-xl py-3.5 px-8 rounded-full border-4 border-white w-full shadow-lg">Return to Field Map</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL (Flagship Kākāpō Celebration) -->
+    <div id="modal-finale" role="dialog" aria-modal="true" aria-labelledby="finale-title" class="absolute inset-0 bg-emerald-950/75 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-7 sm:p-9 rounded-3xl shadow-2xl border-8 border-teal-500 text-center max-w-md mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 pounamu-grid opacity-30 pointer-events-none"></div>
+            <div id="finale-kakapo" class="flex justify-center mb-2 relative z-10 animate-float"></div>
+            <h2 id="finale-title" class="font-serif-heading text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 to-teal-600 pt-1.5 pb-0.5 mb-3 relative z-10">Tino pai rawa atu!</h2>
+            <p class="text-base sm:text-lg font-semibold text-slate-700 mb-6 relative z-10">You completed Kākāpō's Core 50 Advanced Physics Journey! You are ready to observe, test, and explain the invisible rules of Aotearoa and the universe.</p>
+            <button id="btn-restart" type="button" class="game-btn bg-teal-600 hover:bg-teal-500 text-white font-bold text-lg sm:text-xl py-3.5 px-8 rounded-full border-4 border-white w-full shadow-lg relative z-10">Reset Progress &amp; Play Again</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR NOTES & VOICE SETTINGS MODAL (Phase 5 & Phase 8) -->
+    <div id="modal-educator" role="dialog" aria-modal="true" aria-labelledby="educator-title" class="absolute inset-0 bg-emerald-950/65 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl border-8 border-amber-400 max-w-2xl w-full mx-3 sm:mx-4 transform transition-transform scale-90 max-h-[88vh] overflow-y-auto scroll-area" id="educator-box">
+            <h2 id="educator-title" class="font-serif-heading text-2xl sm:text-3xl text-emerald-900 pt-1 pb-0.5 mb-4 text-center">Educator Notes: Sweller CLT &amp; Audio</h2>
+
+            <!-- Single-Voice Selector + Live Voice Badge + Test Read-Aloud -->
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <label for="voice-select" class="text-sm font-bold text-emerald-900">🎙️ Read-Aloud Voice (Single Continuous English Voice)</label>
+                    <span id="active-voice-badge" class="text-[11px] font-bold bg-emerald-700 text-white px-2.5 py-0.5 rounded-full">Detecting voice...</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <select id="voice-select" class="flex-1 bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"></select>
+                    <button id="btn-test-voice" type="button" data-silent-click="true" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-4 py-2 rounded-xl border-2 border-white whitespace-nowrap">🔊 Test Read-Aloud</button>
+                </div>
+                <p class="text-xs text-emerald-800/85 mt-2 leading-relaxed">
+                    <strong>Respectful Te Reo Māori Audio:</strong> Authentic Te Reo Māori kupu with verified macrons remain visible on screen for cultural literacy, while read-aloud translates kupu into smooth English equivalents without mid-sentence voice splicing—keeping <em>Kākāpō</em> accent-tuned for NZ/AU/GB/US voices.
+                </p>
+            </div>
+
+            <!-- CLT Pedagogy Explanation -->
+            <div class="text-slate-700 space-y-3.5 mb-5 text-sm leading-relaxed">
+                <p><strong>Kākāpō's Advanced Physics Journey (Core 50)</strong> scales foundational physics for ages <strong>10–12 (NZ Curriculum Levels 3–4 / Years 6–8)</strong> using John Sweller's <strong>Cognitive Load Theory (CLT)</strong> blended with experiential Aotearoa field inquiry:</p>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Managing Intrinsic Load (Element Interactivity):</strong> Concepts progress systematically from single foundational ideas (<em>Seed</em>) → paired cause-and-effect (<em>Sprout</em>) → multi-variable physical models (<em>Stem</em>) → applied scientific design (<em>Bloom</em>).</li>
+                    <li><strong>Minimising Extraneous Load:</strong> A calm Pounamu botanical shell, concise 18–32 word field scenarios, and per-option toggleable read-aloud offload decoding demands via the <em>Modality Effect</em>.</li>
+                    <li><strong>Optimising Germane Load:</strong> Plausible misconceptions replace silly distractors. Wrong answers trigger a tailored <em>Diagnostic Field Clue</em>; correct answers deliver a self-paced <em>Schema Takeaway</em> so narration finishes without interruption.</li>
+                </ul>
+            </div>
+
+            <!-- Peer-Reviewed Sweller CLT Citations (HTTPS DOIs with noopener noreferrer) -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-6 text-xs text-slate-700 space-y-2">
+                <div class="font-bold text-amber-900 uppercase tracking-wider text-xs">Peer-Reviewed Academic References (CLT)</div>
+                <p>1. Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (2019). Cognitive Architecture and Instructional Design: 20 Years Later. <em>Educational Psychology Review</em>, 31(2), 261–292. <a href="https://doi.org/10.1007/s10648-019-09465-5" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline hover:text-teal-900 break-all">https://doi.org/10.1007/s10648-019-09465-5</a></p>
+                <p>2. Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (1998). Cognitive Architecture and Instructional Design. <em>Educational Psychology Review</em>, 10(3), 251–296. <a href="https://doi.org/10.1023/A:1022193728205" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline hover:text-teal-900 break-all">https://doi.org/10.1023/A:1022193728205</a></p>
+                <p>3. Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. <em>Cognitive Science</em>, 12(2), 257–285. <a href="https://doi.org/10.1207/s15516709cog1202_4" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline hover:text-teal-900 break-all">https://doi.org/10.1207/s15516709cog1202_4</a></p>
+            </div>
+
+            <button id="btn-close-educator" type="button" class="game-btn bg-amber-500 hover:bg-amber-400 text-white font-bold text-lg py-3 px-6 rounded-full border-4 border-white w-full text-center shadow-lg">Close Educator Notes</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. GAME STATE & TIMER HYGIENE (Phases 3 & 7)
+           ========================================================================= */
+        const GameState = {
+            unlockedLevel: 1,
+            qaUnlockAll: false,
+            sfxEnabled: true,
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            currentQuestionAnswered: false,
+            hasAdvancedCurrentQuestion: false,
+            isTransitioning: false,
+            currentFeedbackText: '',
+            masteredConcepts: new Set(),
+            completedLevels: new Set(),
+            activeTimeouts: [],
+            speedOptions: [
+                { label: '0.96×', name: 'Normal', rate: 0.96 },
+                { label: '0.84×', name: 'Steady', rate: 0.84 },
+                { label: '1.08×', name: 'Brisk', rate: 1.08 }
+            ],
+            speedIndex: 0
+        };
+
+        function scheduleTimeout(fn, delay) {
+            const id = setTimeout(() => {
+                GameState.activeTimeouts = GameState.activeTimeouts.filter(t => t !== id);
+                fn();
+            }, delay);
+            GameState.activeTimeouts.push(id);
+            return id;
+        }
+
+        function clearActiveTimeouts() {
+            GameState.activeTimeouts.forEach(id => clearTimeout(id));
+            GameState.activeTimeouts = [];
+        }
+
+        function hideLoadingOverlayImmediate() {
+            const loader = document.getElementById('loading-overlay');
+            if (!loader) return;
+            loader.classList.add('hidden', 'opacity-0');
+            loader.classList.remove('flex', 'pointer-events-auto');
+            GameState.isTransitioning = false;
+        }
+
+        function shuffleArray(items) {
+            const arr = [...items];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /* =========================================================================
+           2. DECOUPLED TONE.JS AUDIO ENGINE (Phase 0 & Phase 3)
+           ========================================================================= */
+        const SoundManager = {
+            isMusicPlaying: false,
+            initialized: false,
+            bgMusic: null,
+            bgParts: [],
+            uiSynth: null,
+            fxSynth: null,
+            errorSynth: null,
+
+            async ensureStarted() {
+                try {
+                    if (typeof Tone === 'undefined') return false;
+                    if (Tone.context && Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    if (!this.initialized) this.init();
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            },
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    this.uiSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.09, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    this.uiSynth.volume.value = -16;
+
+                    this.fxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.28, sustain: 0.15, release: 0.9 }
+                    }).toDestination();
+                    this.fxSynth.volume.value = -12;
+
+                    this.errorSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.05,
+                        octaves: 2,
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.001, decay: 0.18, sustain: 0, release: 0.18 }
+                    }).toDestination();
+                    this.errorSynth.volume.value = -14;
+
+                    this.bgMusic = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.06, decay: 0.25, sustain: 0.15, release: 0.6 }
+                    }).toDestination();
+                    this.bgMusic.volume.value = -24;
+
+                    const melodies = [
+                        [
+                            { time: '0:0:0', note: 'E4', dur: '8n' },
+                            { time: '0:0:2', note: 'G4', dur: '8n' },
+                            { time: '0:1:0', note: 'B4', dur: '4n' },
+                            { time: '0:2:0', note: 'D5', dur: '8n' },
+                            { time: '0:2:2', note: 'B4', dur: '8n' },
+                            { time: '0:3:0', note: 'G4', dur: '4n' }
+                        ],
+                        [
+                            { time: '0:0:0', note: 'D4', dur: '8n' },
+                            { time: '0:0:2', note: 'F#4', dur: '8n' },
+                            { time: '0:1:0', note: 'A4', dur: '4n' },
+                            { time: '0:2:0', note: 'D5', dur: '8n' },
+                            { time: '0:2:2', note: 'A4', dur: '8n' },
+                            { time: '0:3:0', note: 'F#4', dur: '4n' }
+                        ]
+                    ];
+
+                    this.bgParts = melodies.map(mel => {
+                        const part = new Tone.Part((time, value) => {
+                            try {
+                                if (this.bgMusic) this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                            } catch (e) {}
+                        }, mel);
+                        part.loop = true;
+                        part.loopEnd = '1m';
+                        return part;
+                    });
+
+                    Tone.Transport.loop = true;
+                    Tone.Transport.loopEnd = '16m';
+                    this.bgParts[0].start('0m').stop('8m');
+                    this.bgParts[1].start('8m').stop('16m');
+                    Tone.Transport.bpm.value = 108;
+
+                    this.initialized = true;
+                } catch (err) {
+                    console.warn('Tone.js init skipped:', err);
+                }
+            },
+
+            async playClick() {
+                if (!GameState.sfxEnabled) return;
+                try {
+                    const ready = await this.ensureStarted();
+                    if (ready && this.uiSynth) this.uiSynth.triggerAttackRelease('C6', '32n');
+                } catch (e) {}
+            },
+
+            async playSuccess() {
+                if (!GameState.sfxEnabled) return;
+                try {
+                    const ready = await this.ensureStarted();
+                    if (ready && this.fxSynth) {
+                        const now = Tone.now();
+                        this.fxSynth.triggerAttackRelease(['C4', 'E4', 'G4'], '8n', now);
+                        this.fxSynth.triggerAttackRelease(['G4', 'B4', 'D5'], '8n', now + 0.14);
+                    }
+                } catch (e) {}
+            },
+
+            async playError() {
+                if (!GameState.sfxEnabled) return;
+                try {
+                    const ready = await this.ensureStarted();
+                    if (ready && this.errorSynth) this.errorSynth.triggerAttackRelease('E2', '8n');
+                } catch (e) {}
+            },
+
+            toggleSfx() {
+                GameState.sfxEnabled = !GameState.sfxEnabled;
+                const btn = document.getElementById('btn-sfx');
+                if (!btn) return;
+                btn.textContent = GameState.sfxEnabled ? '🔔' : '🔕';
+                btn.title = GameState.sfxEnabled ? 'Sound Effects: ON' : 'Sound Effects: OFF';
+                btn.classList.toggle('bg-emerald-600', GameState.sfxEnabled);
+                btn.classList.toggle('hover:bg-emerald-500', GameState.sfxEnabled);
+                btn.classList.toggle('bg-slate-400', !GameState.sfxEnabled);
+                btn.classList.toggle('hover:bg-slate-500', !GameState.sfxEnabled);
+            },
+
+            async toggleMusic() {
+                try {
+                    const ready = await this.ensureStarted();
+                    if (!ready) return;
+                    const btn = document.getElementById('btn-music');
+                    if (this.isMusicPlaying) {
+                        Tone.Transport.pause();
+                        btn.classList.remove('bg-amber-500', 'hover:bg-amber-400');
+                        btn.classList.add('bg-emerald-700', 'hover:bg-emerald-600');
+                        btn.title = 'Background Music: OFF';
+                        this.isMusicPlaying = false;
+                    } else {
+                        Tone.Transport.start();
+                        btn.classList.remove('bg-emerald-700', 'hover:bg-emerald-600');
+                        btn.classList.add('bg-amber-500', 'hover:bg-amber-400');
+                        btn.title = 'Background Music: ON';
+                        this.isMusicPlaying = true;
+                    }
+                } catch (e) {}
+            }
+        };
+
+        /* =========================================================================
+           3. SINGLE-VOICE ENGLISH TTS ENGINE + TE REO & PHYSICS STEM MAP (Phases 2 & 3)
+           ========================================================================= */
+        const SpeechEngine = {
+            selectedVoice: null,
+            availableEnglishVoices: [],
+            activeTargetEl: null,
+            activeKey: null,
+            isSpeaking: false,
+
+            preferredFemaleNames: [
+                'molly', 'aria', 'natasha', 'sonia', 'libby', 'karen', 'catherine',
+                'hazel', 'samantha', 'victoria', 'moira', 'tessa', 'serena',
+                'google uk english female', 'female'
+            ],
+
+            // Longest-key-first English equivalents & Physics STEM expansions
+            englishSpokenMap: [
+                ['Force = Mass × Acceleration', 'Force equals Mass times Acceleration'],
+                ['school kapa haka performance', 'school traditional cultural performance'],
+                ['solid kauri trunks', 'solid native tree trunks'],
+                ['tall tōtara tree', 'tall native timber tree'],
+                ['Tino pai rawa atu', 'Outstanding work'],
+                ['Te Mana o te Wai', 'the Health of the Water principle'],
+                ['From kaitiaki', 'From environmental guardians'],
+                ['kapa haka', 'traditional cultural performance'],
+                ['300,000 km/s', '300,000 kilometres per second'],
+                ['Papatūānuku', 'Earth Mother'],
+                ['Tāwhirimātea', 'the wind'],
+                ['Tamanuiterā', 'the sun'],
+                ['Pīwakawaka', 'fantail'],
+                ['Aotearoa', 'New Zealand'],
+                ['Kaitiaki', 'guardian'],
+                ['aerofoil', 'air-o-foil'],
+                ['Pounamu', 'greenstone'],
+                ['Kia ora', 'Hello'],
+                ['Ka pai', 'Well done'],
+                ['Kekeno', 'New Zealand fur seal'],
+                ['Takahē', 'takahe bird'],
+                ['kōtare', 'kingfisher'],
+                ['tōtara', 'native timber'],
+                ['Maglev', 'Mag-lev'],
+                ['Maunga', 'mountain'],
+                ['kauri', 'native forest tree'],
+                ['E=mc²', 'E equals m c squared'],
+                ['20 kg', '20 kilograms'],
+                ['km/s', 'kilometres per second'],
+                ['Whio', 'blue duck'],
+                ['Ruru', 'morepork owl'],
+                ['Waka', 'canoe'],
+                ['NZC', 'New Zealand Curriculum'],
+                ['CLT', 'Cognitive Load Theory'],
+                ['Tūī', 'tui bird'],
+                ['Kea', 'mountain parrot'],
+                ['Awa', 'river'],
+                ['°C', ' degrees Celsius']
+            ],
+
+            isNonRhoticVoice(voice) {
+                if (!voice || !voice.lang) return true;
+                const lang = voice.lang.toLowerCase();
+                return lang.startsWith('en-nz') || lang.startsWith('en-au') || lang.startsWith('en-gb');
+            },
+
+            scoreVoice(voice) {
+                const lang = (voice.lang || '').toLowerCase();
+                const name = (voice.name || '').toLowerCase();
+                let score = 0;
+
+                if (lang.startsWith('en-nz')) score += 400;
+                else if (lang.startsWith('en-au')) score += 300;
+                else if (lang.startsWith('en-gb')) score += 200;
+                else if (lang.startsWith('en-us')) score += 100;
+                else if (lang.startsWith('en')) score += 50;
+                else return -1;
+
+                const idx = this.preferredFemaleNames.findIndex(n => name.includes(n));
+                if (idx !== -1) score += (80 - idx * 3);
+
+                if (/\b(male|david|mark|george|daniel|james|ryan|mitchell|william|alex|fred|guy)\b/.test(name)) {
+                    score -= 60;
+                }
+                return score;
+            },
+
+            updateVoiceBadge() {
+                const badge = document.getElementById('active-voice-badge');
+                if (!badge) return;
+                if (!this.selectedVoice) {
+                    badge.textContent = 'System Default • Kaarkaarpaw';
+                    return;
+                }
+                const mode = this.isNonRhoticVoice(this.selectedVoice) ? 'Kaarkaarpaw' : 'Kaahkaahpoh';
+                badge.textContent = `${this.selectedVoice.lang} • ${mode}`;
+            },
+
+            loadVoices() {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    const all = window.speechSynthesis.getVoices();
+                    if (!all || !all.length) {
+                        this.updateVoiceBadge();
+                        return;
+                    }
+
+                    const ranked = all
+                        .filter(v => (v.lang || '').toLowerCase().startsWith('en'))
+                        .map(v => ({ voice: v, score: this.scoreVoice(v) }))
+                        .sort((a, b) => b.score - a.score)
+                        .map(item => item.voice);
+
+                    this.availableEnglishVoices = ranked;
+
+                    if (!this.selectedVoice || !ranked.some(v => v.name === this.selectedVoice.name)) {
+                        this.selectedVoice = ranked[0] || null;
+                    }
+                    this.populateVoiceDropdown();
+                    this.updateVoiceBadge();
+                } catch (e) {}
+            },
+
+            populateVoiceDropdown() {
+                const select = document.getElementById('voice-select');
+                if (!select) return;
+                select.innerHTML = '';
+
+                if (!this.availableEnglishVoices.length) {
+                    const opt = document.createElement('option');
+                    opt.textContent = 'Default Browser English Voice';
+                    select.appendChild(opt);
+                    return;
+                }
+
+                this.availableEnglishVoices.forEach((voice) => {
+                    const opt = document.createElement('option');
+                    opt.value = voice.name;
+                    opt.textContent = `${voice.name} (${voice.lang})`;
+                    if (this.selectedVoice && voice.name === this.selectedVoice.name) opt.selected = true;
+                    select.appendChild(opt);
+                });
+            },
+
+            sanitizeForSpeech(text) {
+                let safe = String(text || '');
+
+                // Accent-tuned Kākāpō pronunciation with Unicode-safe word boundaries (Playbook Lesson 4)
+                const kakapoSpoken = this.isNonRhoticVoice(this.selectedVoice) ? 'Kaarkaarpaw' : 'Kaahkaahpoh';
+                safe = safe.replace(/(?<!\p{L})Kākāpō(?!\p{L})/gui, kakapoSpoken);
+
+                // Longest-key-first substitutions with Unicode letter boundaries so 'Awa' never corrupts 'away' and 'Kea' never corrupts 'beaker'
+                const sortedMap = [...this.englishSpokenMap].sort((a, b) => b[0].length - a[0].length);
+                for (const [kupu, english] of sortedMap) {
+                    const escaped = kupu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    try {
+                        safe = safe.replace(new RegExp(`(?<!\\p{L})${escaped}(?!\\p{L})`, 'gui'), english);
+                    } catch (e) {
+                        safe = safe.replace(new RegExp(`\\b${escaped}\\b`, 'gi'), english);
+                    }
+                }
+
+                // Prosody cleanup for dashes (natural pauses and range phrasing)
+                safe = safe
+                    .replace(/\s*—\s*/g, ', ')
+                    .replace(/(\d+)\s*–\s*(\d+)/g, '$1 to $2')
+                    .replace(/\s*–\s*/g, ' ');
+
+                // Hardened English A/An cleanup with case-insensitive u-consonant & silent-h guards
+                safe = safe
+                    .replace(/\ba New Zealand fur seals\b/gi, 'a New Zealand fur seal')
+                    .replace(/\b(a|A)\s+(?!(?:[Uu]ni|[Uu]se|[Uu]su|[Oo]ne|[Ee]u)[a-z]*)([aeiouAEIOU][a-z]*)/g, (m, art, word) => `${art === 'A' ? 'An' : 'an'} ${word}`)
+                    .replace(/\b(an|An)\s+(?!(?:[Hh]our|[Hh]onest|[Hh]eir|[Hh]onou?r)[a-z]*)([bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ][a-z]*)/g, (m, art, word) => `${art === 'An' ? 'A' : 'a'} ${word}`)
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                return safe;
+            },
+
+            clearActiveHalo() {
+                if (this.activeTargetEl) {
+                    this.activeTargetEl.classList.remove('tts-active');
+                    this.activeTargetEl = null;
+                }
+                this.activeKey = null;
+                this.isSpeaking = false;
+            },
+
+            stop() {
+                try {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                } catch (e) {}
+                this.clearActiveHalo();
+            },
+
+            speak(text, targetEl = null, key = null) {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    this.stop();
+                    const utterance = new SpeechSynthesisUtterance(this.sanitizeForSpeech(text));
+                    if (this.selectedVoice) utterance.voice = this.selectedVoice;
+                    utterance.rate = GameState.speedOptions[GameState.speedIndex].rate;
+                    utterance.pitch = 1.0;
+
+                    this.activeTargetEl = targetEl;
+                    this.activeKey = key || text;
+                    this.isSpeaking = true;
+
+                    utterance.onstart = () => {
+                        this.isSpeaking = true;
+                        if (this.activeTargetEl) this.activeTargetEl.classList.add('tts-active');
+                    };
+                    utterance.onend = () => this.clearActiveHalo();
+                    utterance.onerror = () => this.clearActiveHalo();
+
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    this.clearActiveHalo();
+                }
+            },
+
+            toggleSpeak(text, targetEl = null, key = null) {
+                const lookupKey = key || text;
+                const activelySpeaking = this.isSpeaking || (('speechSynthesis' in window) && window.speechSynthesis.speaking);
+                if (activelySpeaking && this.activeKey === lookupKey) {
+                    this.stop();
+                    return;
+                }
+                this.speak(text, targetEl, lookupKey);
+            }
+        };
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => SpeechEngine.loadVoices();
+            SpeechEngine.loadVoices();
+        }
+
+        /* =========================================================================
+           4. CORE 50 PHYSICS CURRICULUM (AGES 10–12 / NZC LEVELS 3–4 / SWELLER CLT)
+           10 Levels × 5 Field Scenarios = 50 Sequential Concepts (conceptId: 1..50)
+           Prompts: 18–32 words | Options: Balanced within ±15% length
+           ========================================================================= */
+        const levelsData = [
+            {
+                id: 1,
+                stage: "The Seed • Foundations",
+                title: "1. Forces, Gravity & Mass",
+                icon: "🍎",
+                subject: "Core Mechanics",
+                characterId: "svg-kakapo",
+                questions: [
+                    {
+                        conceptId: 1,
+                        instruction: "Standing on a windy Wellington lookout, you notice clouds drifting, waves breaking, and birds gliding. Which scientific discipline investigates the invisible rules governing matter, motion, and energy?",
+                        visualHTML: `<div>🌌</div>`,
+                        options: [
+                            "Physics—the science of how matter, forces, and energy interact across the universe.",
+                            "Botany—the science of classifying native coastal shrubs, mosses, and forest trees.",
+                            "Geography—the study of mapping human cities, highways, landforms, and borders."
+                        ],
+                        correctAnswer: "Physics—the science of how matter, forces, and energy interact across the universe.",
+                        hint: "Field Clue: Think about the branch of science focused on forces, motion, light, and energy rather than plants or maps.",
+                        successMsg: "Schema Takeaway: Physics uncovers the universal laws that explain why objects move, glow, heat up, and interact."
+                    },
+                    {
+                        conceptId: 2,
+                        instruction: "While testing how fast different paper planes glide across the school hall, you change only the wing fold and measure each flight. What best describes your role?",
+                        visualHTML: `<div>🔬</div>`,
+                        options: [
+                            "An experimental physicist testing one variable at a time to observe cause and effect.",
+                            "A science historian recording stories about how early aeroplanes were first invented.",
+                            "A stage magician hoping the folded paper changes speed without measuring any results."
+                        ],
+                        correctAnswer: "An experimental physicist testing one variable at a time to observe cause and effect.",
+                        hint: "Field Clue: Changing one variable while measuring the outcome is the heart of a fair scientific investigation.",
+                        successMsg: "Schema Takeaway: Physicists run fair tests—changing one variable at a time—to discover reliable patterns in nature."
+                    },
+                    {
+                        conceptId: 3,
+                        instruction: "A heavy crate of conservation gear sits still on a jetty until two volunteers push it onto a boat. What is the scientific name for a push or a pull?",
+                        visualHTML: `<div>📦</div>`,
+                        options: [
+                            "A force, measured in newtons, which can change an object's motion or shape.",
+                            "Temperature, which measures how quickly tiny particles vibrate inside a crate.",
+                            "Volume, which measures how much three-dimensional space the crate occupies."
+                        ],
+                        correctAnswer: "A force, measured in newtons, which can change an object's motion or shape.",
+                        hint: "Field Clue: Focus on the interaction that causes a stationary object to start moving or change direction.",
+                        successMsg: "Schema Takeaway: A force is any push or pull; unbalanced forces cause objects to accelerate, slow down, or change direction."
+                    },
+                    {
+                        conceptId: 4,
+                        instruction: "When you drop a ripe apple from a tree in Hawke's Bay, it accelerates straight toward the ground. What non-contact force pulls the apple and Earth toward each other?",
+                        visualHTML: `<div>🌎</div>`,
+                        options: [
+                            "Gravity—the attractive force acting between any two objects that have mass.",
+                            "Magnetism—a force that pulls only objects containing iron, nickel, or cobalt.",
+                            "Air resistance—the upward push of air particles against a falling object."
+                        ],
+                        correctAnswer: "Gravity—the attractive force acting between any two objects that have mass.",
+                        hint: "Field Clue: Apples are not magnetic, and air resistance pushes upward—what force pulls all mass downward toward Earth?",
+                        successMsg: "Schema Takeaway: Gravity is an invisible attractive force between all masses, keeping planets in orbit and apples falling down."
+                    },
+                    {
+                        conceptId: 5,
+                        instruction: "You try pushing an empty kayak across wet sand, then try pushing the same kayak loaded with camping packs. Why does the loaded kayak require much more force?",
+                        visualHTML: `<div>🛶</div>`,
+                        options: [
+                            "It has greater mass, meaning more matter resists any change in its motion.",
+                            "The extra gear widens the hull shape, which increases air drag over sand.",
+                            "Loading camping gear makes the kayak taller, which weakens Earth's gravity."
+                        ],
+                        correctAnswer: "It has greater mass, meaning more matter resists any change in its motion.",
+                        hint: "Field Clue: Compare the amount of matter inside the empty kayak versus the loaded kayak.",
+                        successMsg: "Schema Takeaway: Mass is the amount of matter in an object; greater mass requires a larger force to accelerate."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                stage: "The Seed • Foundations",
+                title: "2. Speed, Friction & Energy",
+                icon: "⚡",
+                subject: "Energy & Matter",
+                characterId: "svg-kekeno",
+                questions: [
+                    {
+                        conceptId: 6,
+                        instruction: "A cyclist rides 200 metres along a flat cycleway in 20 seconds, while a runner covers the same 200 metres in 40 seconds. How do their average speeds compare?",
+                        visualHTML: `<div>🚴</div>`,
+                        options: [
+                            "The cyclist's speed is twice as high by covering the distance in half the time.",
+                            "Both have the exact same speed because they travelled the exact same distance.",
+                            "The runner's speed is much higher because taking more seconds increases speed."
+                        ],
+                        correctAnswer: "The cyclist's speed is twice as high by covering the distance in half the time.",
+                        hint: "Field Clue: Speed equals distance divided by time—covering the same distance in fewer seconds means moving faster.",
+                        successMsg: "Schema Takeaway: Speed measures distance travelled per unit of time; less time for the same distance means greater speed."
+                    },
+                    {
+                        conceptId: 7,
+                        instruction: "After kicking a football across a dry school field in Christchurch, it gradually slows down and stops. Which contact force opposes its motion along the grass?",
+                        visualHTML: `<div>⚽</div>`,
+                        options: [
+                            "Friction between the ball and grass blades converts kinetic motion into heat.",
+                            "Gravity suddenly switches sideways to pull the rolling football back again.",
+                            "The football runs out of internal mass after rolling more than ten metres."
+                        ],
+                        correctAnswer: "Friction between the ball and grass blades converts kinetic motion into heat.",
+                        hint: "Field Clue: Think about the rubbing contact force that acts in the opposite direction to sliding or rolling motion.",
+                        successMsg: "Schema Takeaway: Friction is a contact force that opposes motion, transforming kinetic energy into thermal energy."
+                    },
+                    {
+                        conceptId: 8,
+                        instruction: "A solar-powered weather station on a remote maunga measures wind speed and sends radio signals all day. What fundamental quantity enables these changes to happen?",
+                        visualHTML: `<div>🔋</div>`,
+                        options: [
+                            "Energy—the capacity to do work, power circuits, or cause physical change.",
+                            "Friction—the surface roughness between the solar panel and mountain rock.",
+                            "Inertia—the tendency of the metal weather station to stay completely still."
+                        ],
+                        correctAnswer: "Energy—the capacity to do work, power circuits, or cause physical change.",
+                        hint: "Field Clue: Sunlight is converted into electricity to run the sensors—what quantity is being transformed?",
+                        successMsg: "Schema Takeaway: Energy cannot be created or destroyed, only transformed from one form to another to make things happen."
+                    },
+                    {
+                        conceptId: 9,
+                        instruction: "Looking around an Aotearoa forest, you see solid kauri trunks, liquid stream water, and invisible oxygen gas. What single scientific term describes all substances with mass and volume?",
+                        visualHTML: `<div>🌳</div>`,
+                        options: [
+                            "Matter—all substances made of particles that take up space and have mass.",
+                            "Vacuum—completely empty outer space containing zero particles or gases.",
+                            "Radiation—pure electromagnetic waves travelling without any mass at all."
+                        ],
+                        correctAnswer: "Matter—all substances made of particles that take up space and have mass.",
+                        hint: "Field Clue: Solids, liquids, and gases are the three everyday states of what?",
+                        successMsg: "Schema Takeaway: All solids, liquids, and gases are forms of matter because they have mass and occupy space."
+                    },
+                    {
+                        conceptId: 10,
+                        instruction: "To find out whether wider tyres grip a wet gravel track better than narrow tyres, what is the strongest scientific way to investigate?",
+                        visualHTML: `<div>🧪</div>`,
+                        options: [
+                            "Run repeated trials on one track, changing only tyre width and measuring stops.",
+                            "Guess the answer based on which tyre tread pattern looks cooler on the bicycle.",
+                            "Test the wide tyre on dry concrete and compare it with the narrow tyre on mud."
+                        ],
+                        correctAnswer: "Run repeated trials on one track, changing only tyre width and measuring stops.",
+                        hint: "Field Clue: To trust your physics data, all conditions except tyre width must stay controlled.",
+                        successMsg: "Schema Takeaway: Controlled experiments with repeated measurements let physicists separate real patterns from chance."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                stage: "The Sprout • Cause & Effect",
+                title: "3. Laws of Motion",
+                icon: "🛹",
+                subject: "Newtonian Mechanics",
+                characterId: "svg-kiwi",
+                questions: [
+                    {
+                        conceptId: 11,
+                        instruction: "A smooth granite boulder rests on flat ground in Abel Tasman. According to Newton's First Law, why will it stay at rest until an unbalanced force acts on it?",
+                        visualHTML: `<div>🪨</div>`,
+                        options: [
+                            "Because of inertia—objects naturally resist any change to their motion.",
+                            "Because heavy granite boulders have zero gravity acting on flat ground.",
+                            "Because surface friction only acts on moving objects, never resting ones."
+                        ],
+                        correctAnswer: "Because of inertia—objects naturally resist any change to their motion.",
+                        hint: "Field Clue: Recall the property of mass that makes stationary things stay still unless pushed or pulled.",
+                        successMsg: "Schema Takeaway: Inertia is an object's resistance to changes in motion; balanced forces keep velocity unchanged."
+                    },
+                    {
+                        conceptId: 12,
+                        instruction: "An ice hockey puck slides across a freshly resurfaced rink with almost no friction. Why does it glide nearly all the way across the ice without anyone pushing it again?",
+                        visualHTML: `<div>🧊</div>`,
+                        options: [
+                            "A moving object keeps constant velocity until an unbalanced force slows it.",
+                            "The cold ice continuously generates a forward magnetic push behind the puck.",
+                            "The puck's natural inertia disappears completely once it leaves the stick."
+                        ],
+                        correctAnswer: "A moving object keeps constant velocity until an unbalanced force slows it.",
+                        hint: "Field Clue: Inertia applies to moving objects too—without strong friction, what is left to stop the puck?",
+                        successMsg: "Schema Takeaway: Newton's First Law tells us motion does not require a continuous push; forces are needed to change motion."
+                    },
+                    {
+                        conceptId: 13,
+                        instruction: "Two trolleys—one empty and one packed with 20 kg of books—receive the exact same forward push. Why does the empty trolley accelerate much faster?",
+                        visualHTML: `<div>🛒</div>`,
+                        options: [
+                            "For the same force, smaller mass creates greater acceleration (Newton's Law).",
+                            "Empty trolleys experience stronger downward gravity that pulls them forward.",
+                            "Heavy trolleys cancel out the applied push before it reaches their wheels."
+                        ],
+                        correctAnswer: "For the same force, smaller mass creates greater acceleration (Newton's Law).",
+                        hint: "Field Clue: Think about the relationship between Force, Mass, and Acceleration—less mass means easier acceleration.",
+                        successMsg: "Schema Takeaway: Newton's Second Law (Force = Mass × Acceleration) shows that acceleration decreases as mass increases."
+                    },
+                    {
+                        conceptId: 14,
+                        instruction: "When you paddle a waka forward across a calm bay, your paddle pushes water backward. Why does the waka surge forward?",
+                        visualHTML: `<div>🚣</div>`,
+                        options: [
+                            "The water exerts an equal and opposite forward reaction force on the paddle.",
+                            "The backward splash creates a vacuum that instantly pulls the waka ahead.",
+                            "Only the wooden paddle experiences a force; the water never pushes back."
+                        ],
+                        correctAnswer: "The water exerts an equal and opposite forward reaction force on the paddle.",
+                        hint: "Field Clue: Forces always come in action–reaction pairs acting on two different objects.",
+                        successMsg: "Schema Takeaway: Every action force has an equal and opposite reaction force—pushing water back pushes the waka forward."
+                    },
+                    {
+                        conceptId: 15,
+                        instruction: "A mountain biker pauses at the very top of a steep hill in Rotorua before rolling down. What type of stored energy has the biker gained by climbing up?",
+                        visualHTML: `<div>🏔️</div>`,
+                        options: [
+                            "Gravitational potential energy, stored due to height above the valley floor.",
+                            "Kinetic energy, which reaches its highest level when a rider stops moving.",
+                            "Acoustic sound energy stored tightly inside the bicycle's rubber tyres."
+                        ],
+                        correctAnswer: "Gravitational potential energy, stored due to height above the valley floor.",
+                        hint: "Field Clue: Height in a gravitational field stores energy that is ready to be released on the way down.",
+                        successMsg: "Schema Takeaway: Lifting mass against gravity stores gravitational potential energy, ready to transform into motion."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                stage: "The Sprout • Cause & Effect",
+                title: "4. Kinetic Energy & Waves",
+                icon: "🌊",
+                subject: "Sound & Light Waves",
+                characterId: "svg-huntaway",
+                questions: [
+                    {
+                        conceptId: 16,
+                        instruction: "As the mountain biker releases both brakes and speeds rapidly down the steep forest hill, what main energy transformation is taking place?",
+                        visualHTML: `<div>🎢</div>`,
+                        options: [
+                            "Gravitational potential energy transforms into kinetic motion and some heat.",
+                            "Kinetic energy vanishes completely and turns into extra mass in the wheels.",
+                            "Potential energy stays unchanged while brand-new energy appears from air."
+                        ],
+                        correctAnswer: "Gravitational potential energy transforms into kinetic motion and some heat.",
+                        hint: "Field Clue: As height decreases and speed increases, which stored energy is turning into energy of movement?",
+                        successMsg: "Schema Takeaway: Energy is conserved—losing height converts gravitational potential energy into kinetic energy."
+                    },
+                    {
+                        conceptId: 17,
+                        instruction: "When a musician strikes a drum during a school kapa haka performance, how does the sound reach listeners at the back of the hall?",
+                        visualHTML: `<div>🥁</div>`,
+                        options: [
+                            "The vibrating skin compresses air particles, sending a longitudinal pressure wave.",
+                            "Tiny solid fragments of the drum skin fly through the air into listeners' ears.",
+                            "Sound energy travels instantly without needing air or any vibrating medium."
+                        ],
+                        correctAnswer: "The vibrating skin compresses air particles, sending a longitudinal pressure wave.",
+                        hint: "Field Clue: Sound waves transfer energy through vibrating particles rather than carrying solid objects across the room.",
+                        successMsg: "Schema Takeaway: Sound is a mechanical wave caused by vibrations travelling as compressions through a medium like air."
+                    },
+                    {
+                        conceptId: 18,
+                        instruction: "Compare a small, tight guitar string vibrating 500 times per second with a thick string vibrating 100 times per second. How do their sounds differ?",
+                        visualHTML: `<div>🎸</div>`,
+                        options: [
+                            "The faster-vibrating string has higher frequency, producing a higher pitch.",
+                            "The faster-vibrating string creates a lower, deeper pitch because it is thin.",
+                            "Vibration speed only changes volume, never the musical pitch of a note."
+                        ],
+                        correctAnswer: "The faster-vibrating string has higher frequency, producing a higher pitch.",
+                        hint: "Field Clue: Pitch depends on frequency—the number of vibrations completed every second.",
+                        successMsg: "Schema Takeaway: Higher frequency vibrations create higher-pitched sounds, while larger vibrations create louder sounds."
+                    },
+                    {
+                        conceptId: 19,
+                        instruction: "Unlike sound, sunlight crosses 150 million kilometres of empty outer space to warm Aotearoa. Why can light travel through a vacuum while sound cannot?",
+                        visualHTML: `<div>💡</div>`,
+                        options: [
+                            "Light is an electromagnetic wave that needs no matter particles to travel.",
+                            "Outer space is packed with invisible air that carries light but blocks sound.",
+                            "Sunlight is made of tiny solid pebbles launched outward by solar winds."
+                        ],
+                        correctAnswer: "Light is an electromagnetic wave that needs no matter particles to travel.",
+                        hint: "Field Clue: Sound needs particles to bump together; what kind of wave can travel through empty space?",
+                        successMsg: "Schema Takeaway: Electromagnetic waves such as visible light can travel through the vacuum of space without a medium."
+                    },
+                    {
+                        conceptId: 20,
+                        instruction: "At midday, a tall tōtara tree casts a crisp dark shadow on the grass. What property of light waves explains why shadows have sharp edges?",
+                        visualHTML: `<div>👤</div>`,
+                        options: [
+                            "Light travels in straight rays and is blocked when it hits an opaque trunk.",
+                            "Tall native trees emit dark shadow rays that push sunlight off the grass.",
+                            "Light waves stop moving permanently whenever they pass near green leaves."
+                        ],
+                        correctAnswer: "Light travels in straight rays and is blocked when it hits an opaque trunk.",
+                        hint: "Field Clue: Think about how light moves from the sun to the ground and what happens when an opaque trunk sits in its path.",
+                        successMsg: "Schema Takeaway: Shadows form because light travels in straight lines and cannot pass through opaque matter."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                stage: "The Sprout • Cause & Effect",
+                title: "5. Optics & Thermodynamics",
+                icon: "🌈",
+                subject: "Light & Heat",
+                characterId: "svg-kea",
+                questions: [
+                    {
+                        conceptId: 21,
+                        instruction: "You shine a torch beam onto a flat mirror at a 30-degree angle to the surface normal. According to the law of reflection, how does the beam bounce off?",
+                        visualHTML: `<div>🪞</div>`,
+                        options: [
+                            "It reflects away at an equal 30-degree angle on the other side of normal.",
+                            "It absorbs into the glass and re-emerges randomly in every direction.",
+                            "It always reflects straight back at 90 degrees regardless of the angle."
+                        ],
+                        correctAnswer: "It reflects away at an equal 30-degree angle on the other side of normal.",
+                        hint: "Field Clue: On a smooth mirror, compare the angle of incidence (coming in) with the angle of reflection (going out).",
+                        successMsg: "Schema Takeaway: Smooth surfaces obey the law of reflection—the angle of reflection equals the angle of incidence."
+                    },
+                    {
+                        conceptId: 22,
+                        instruction: "Looking down into a clear mountain awa, a submerged boulder looks shallower and slightly shifted from its true position. What optical phenomenon causes this?",
+                        visualHTML: `<div>🥤</div>`,
+                        options: [
+                            "Refraction—light changes speed and bends as it passes from water into air.",
+                            "Reflection—the river surface blocks all underwater light from escaping.",
+                            "Evaporation—flowing water physically stretches the submerged rock wider."
+                        ],
+                        correctAnswer: "Refraction—light changes speed and bends as it passes from water into air.",
+                        hint: "Field Clue: Light travels slower in water than in air; what happens to a wave's path when its speed changes at a boundary?",
+                        successMsg: "Schema Takeaway: Refraction occurs when light changes speed across different media, bending the apparent path of rays."
+                    },
+                    {
+                        conceptId: 23,
+                        instruction: "After a rain shower in Fiordland, a bright rainbow arcs across the valley. How do millions of tiny raindrops create all those separate colours from white sunlight?",
+                        visualHTML: `<div>🌈</div>`,
+                        options: [
+                            "Raindrops refract each wavelength inside white sunlight at a slightly different angle.",
+                            "Raindrops paint the sky using blue and red minerals dissolved inside dark clouds.",
+                            "White sunlight only transforms into bright colours when raindrops cool below zero."
+                        ],
+                        correctAnswer: "Raindrops refract each wavelength inside white sunlight at a slightly different angle.",
+                        hint: "Field Clue: Think about dispersion—white light is a mixture of colours that bend by slightly different amounts in water.",
+                        successMsg: "Schema Takeaway: Dispersion separates white light into the visible spectrum because each wavelength refracts at a unique angle."
+                    },
+                    {
+                        conceptId: 24,
+                        instruction: "You heat a beaker of cold water from 15°C to 85°C on a science burner. What happens to the microscopic water molecules as thermal energy increases?",
+                        visualHTML: `<div>🔥</div>`,
+                        options: [
+                            "The molecules gain kinetic energy, moving faster and colliding more often.",
+                            "The water molecules grow physically larger while slowing their movement.",
+                            "The liquid molecules turn directly into tiny flames inside the glass."
+                        ],
+                        correctAnswer: "The molecules gain kinetic energy, moving faster and colliding more often.",
+                        hint: "Field Clue: Temperature is a measure of the average kinetic energy (motion) of a substance's particles.",
+                        successMsg: "Schema Takeaway: Heating a substance increases the average kinetic energy of its particles, raising its temperature."
+                    },
+                    {
+                        conceptId: 25,
+                        instruction: "When liquid water in an alpine tarn cools to 0°C and freezes into solid ice, how does the arrangement of its particles change?",
+                        visualHTML: `<div>❄️</div>`,
+                        options: [
+                            "Particles lose kinetic energy and lock into a fixed vibrating crystal lattice.",
+                            "Particles stop vibrating completely and disappear until the ice melts again.",
+                            "Particles speed up rapidly and fly far apart across the surface like a gas."
+                        ],
+                        correctAnswer: "Particles lose kinetic energy and lock into a fixed vibrating crystal lattice.",
+                        hint: "Field Clue: Solids hold their shape because their particles are bound in fixed positions rather than flowing freely.",
+                        successMsg: "Schema Takeaway: Freezing is a phase change where losing thermal energy lets particles lock into an ordered solid structure."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                stage: "The Sprout • Cause & Effect",
+                title: "6. Heat Transfer, Fluids & Flight",
+                icon: "🎈",
+                subject: "Fluids & Aerodynamics",
+                characterId: "svg-whio",
+                questions: [
+                    {
+                        conceptId: 26,
+                        instruction: "At a backcountry hut, you stir hot soup with a stainless-steel spoon and soon feel the handle warming up. Which heat transfer process carries energy along the metal?",
+                        visualHTML: `<div>🥣</div>`,
+                        options: [
+                            "Conduction—vibrating particles pass thermal energy directly along the solid metal.",
+                            "Buoyancy—hot liquid soup floats up the outside of the spoon to your fingers.",
+                            "Insulation—stainless steel traps cold air inside the handle to warm it up."
+                        ],
+                        correctAnswer: "Conduction—vibrating particles pass thermal energy directly along the solid metal.",
+                        hint: "Field Clue: Heat is travelling through a solid material from hot end to cool end by direct particle-to-particle transfer.",
+                        successMsg: "Schema Takeaway: Metals are excellent thermal conductors because heat passes rapidly from particle to particle through them."
+                    },
+                    {
+                        conceptId: 27,
+                        instruction: "A steel Interislander ferry weighs thousands of tonnes yet floats steadily across Cook Strait. What explains why this massive vessel stays afloat?",
+                        visualHTML: `<div>🚢</div>`,
+                        options: [
+                            "Its hollow hull displaces enough seawater for buoyant force to equal weight.",
+                            "Marine steel becomes naturally lighter than seawater once painted white.",
+                            "The ferry's engines push steadily downward against the Cook Strait seabed."
+                        ],
+                        correctAnswer: "Its hollow hull displaces enough seawater for buoyant force to equal weight.",
+                        hint: "Field Clue: Consider Archimedes' principle—compare the overall density of the air-filled hull with the water it pushes aside.",
+                        successMsg: "Schema Takeaway: An object floats when its average density is less than the fluid, so buoyant force balances its weight."
+                    },
+                    {
+                        conceptId: 28,
+                        instruction: "If you drop a small, solid pounamu pebble into the same water, it sinks straight to the bottom even though it is much lighter than the ferry. Why?",
+                        visualHTML: `<div>🪨</div>`,
+                        options: [
+                            "The pebble is denser than water, so weight exceeds the upward buoyant force.",
+                            "Small solid objects always sink in water while large objects always float.",
+                            "Seawater cannot exert any upward buoyant force on smooth natural stones."
+                        ],
+                        correctAnswer: "The pebble is denser than water, so weight exceeds the upward buoyant force.",
+                        hint: "Field Clue: Floating or sinking depends on density (mass packed into a given volume), not total weight alone.",
+                        successMsg: "Schema Takeaway: Dense objects pack more mass into a small volume than water does, so gravity overcomes buoyancy."
+                    },
+                    {
+                        conceptId: 29,
+                        instruction: "When you suck air out of a drinking straw, juice rises up into your mouth. What actually pushes the liquid upward through the straw?",
+                        visualHTML: `<div>🌬️</div>`,
+                        options: [
+                            "Higher atmospheric pressure on the drink pushes liquid into the lower-pressure straw.",
+                            "Earth's gravity temporarily reverses direction inside narrow hollow plastic tubes.",
+                            "Liquid molecules climb the dry straw walls because they are attracted to breath."
+                        ],
+                        correctAnswer: "Higher atmospheric pressure on the drink pushes liquid into the lower-pressure straw.",
+                        hint: "Field Clue: Removing air lowers pressure inside the straw—what invisible force is still pressing down on the open drink?",
+                        successMsg: "Schema Takeaway: Fluids flow from regions of higher pressure to lower pressure; atmospheric pressure does the pushing."
+                    },
+                    {
+                        conceptId: 30,
+                        instruction: "A kōtare or kea glides smoothly over a ridge without flapping. How do curved aerofoil wings generate the upward lift force needed for flight?",
+                        visualHTML: `<div>🦅</div>`,
+                        options: [
+                            "Curved wings deflect air downward and create lower pressure above the wing.",
+                            "Wing feathers contain trapped helium gas that makes birds lighter than air.",
+                            "Gliding birds switch off Earth's downward gravity whenever their wings spread."
+                        ],
+                        correctAnswer: "Curved wings deflect air downward and create lower pressure above the wing.",
+                        hint: "Field Clue: Think about both air pressure differences above and below the wing and the downward deflection of airflow.",
+                        successMsg: "Schema Takeaway: Aerodynamic lift arises from pressure differences across a wing and the upward reaction to deflected air."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                stage: "The Stem • Multi-Variable Models",
+                title: "7. Magnetism & Fields",
+                icon: "🧲",
+                subject: "Electromagnetism",
+                characterId: "svg-tui",
+                questions: [
+                    {
+                        conceptId: 31,
+                        instruction: "In a science lab, you hold a strong bar magnet near a tray containing iron nails, copper coins, and plastic clips. Which items experience a strong magnetic pull?",
+                        visualHTML: `<div>🧲</div>`,
+                        options: [
+                            "Only the iron nails, because iron is a ferromagnetic metal that aligns.",
+                            "Both the iron nails and copper coins, because every metal is magnetic.",
+                            "All three items equally, because strong magnets pull any solid object."
+                        ],
+                        correctAnswer: "Only the iron nails, because iron is a ferromagnetic metal that aligns.",
+                        hint: "Field Clue: Not all metals are magnetic—only specific ferromagnetic metals like iron, nickel, and cobalt respond strongly.",
+                        successMsg: "Schema Takeaway: Magnetism acts strongly on ferromagnetic materials (iron, nickel, cobalt), not on copper or plastic."
+                    },
+                    {
+                        conceptId: 32,
+                        instruction: "If you accidentally snap a bar magnet cleanly in half, what happens to its North and South magnetic poles?",
+                        visualHTML: `<div>🧭</div>`,
+                        options: [
+                            "Each half becomes a complete smaller magnet with both North and South poles.",
+                            "One broken half becomes purely North and the other becomes purely South.",
+                            "Snapping a bar magnet permanently erases all magnetism from both halves."
+                        ],
+                        correctAnswer: "Each half becomes a complete smaller magnet with both North and South poles.",
+                        hint: "Field Clue: Magnetic poles always exist in North–South pairs all the way down to microscopic domains.",
+                        successMsg: "Schema Takeaway: Every magnet is a dipole—cutting one in half always creates two complete magnets with both poles."
+                    },
+                    {
+                        conceptId: 33,
+                        instruction: "You bring the North pole of one bar magnet close to the South pole of another magnet resting on a smooth desk. What force interaction occurs?",
+                        visualHTML: `<div>💞</div>`,
+                        options: [
+                            "Unlike poles attract, pulling the two bar magnets together across the gap.",
+                            "Unlike poles repel, pushing the two magnets apart without ever touching.",
+                            "No force occurs until both metal poles are physically glued together."
+                        ],
+                        correctAnswer: "Unlike poles attract, pulling the two bar magnets together across the gap.",
+                        hint: "Field Clue: Remember the core rule of magnetic poles—do opposite poles attract or repel?",
+                        successMsg: "Schema Takeaway: Opposite magnetic poles (North and South) attract each other through a non-contact magnetic force."
+                    },
+                    {
+                        conceptId: 34,
+                        instruction: "Maglev trains float above their tracks without wheels touching the rail, drastically reducing friction. Which magnetic pole arrangement creates this levitation?",
+                        visualHTML: `<div>🚄</div>`,
+                        options: [
+                            "Like poles facing each other repel strongly to lift the train upward.",
+                            "Switching all magnets off so gravity stops pulling the train downward.",
+                            "Opposite poles attracting downward to suspend the train in mid-air."
+                        ],
+                        correctAnswer: "Like poles facing each other repel strongly to lift the train upward.",
+                        hint: "Field Clue: To hold a heavy train up in the air, the track and train magnets must push away from each other.",
+                        successMsg: "Schema Takeaway: Like magnetic poles repel; engineers harness this repulsion to levitate high-speed maglev trains."
+                    },
+                    {
+                        conceptId: 35,
+                        instruction: "Sprinkling fine iron filings onto paper placed above a hidden magnet reveals curved loops stretching from pole to pole. What invisible structure are the filings mapping?",
+                        visualHTML: `<div>🫧</div>`,
+                        options: [
+                            "The magnetic field—the region around a magnet where magnetic forces act.",
+                            "Static electrical sparks leaking steadily out of the white paper fibres.",
+                            "Invisible air currents blowing outward from the ends of the metal bar."
+                        ],
+                        correctAnswer: "The magnetic field—the region around a magnet where magnetic forces act.",
+                        hint: "Field Clue: Even across empty space, a magnet creates an invisible zone of influence—what do physicists call this zone?",
+                        successMsg: "Schema Takeaway: Magnetic field lines visualise both the direction and strength of the invisible force surrounding a magnet."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                stage: "The Stem • Multi-Variable Models",
+                title: "8. Electricity & Atomic Structure",
+                icon: "⚛️",
+                subject: "Electricity & Matter",
+                characterId: "svg-ruru",
+                questions: [
+                    {
+                        conceptId: 36,
+                        instruction: "After rubbing a balloon on a woollen jersey, you hold it near tiny paper scraps and watch them leap upward. What caused this static electrical attraction?",
+                        visualHTML: `<div>🎈</div>`,
+                        options: [
+                            "Friction shifted electrons onto the balloon, creating an electric charge.",
+                            "Rubbing heated the rubber surface until it turned sticky like warm glue.",
+                            "The woollen jersey transformed the paper scraps into tiny iron magnets."
+                        ],
+                        correctAnswer: "Friction shifted electrons onto the balloon, creating an electric charge.",
+                        hint: "Field Clue: Rubbing two insulators together shifts tiny negatively charged particles from one surface to the other.",
+                        successMsg: "Schema Takeaway: Static electricity occurs when electric charges build up on an object, creating attractive or repulsive forces."
+                    },
+                    {
+                        conceptId: 37,
+                        instruction: "When you flick a wall switch to turn on a classroom lamp, what flows continuously through the closed copper wire circuit?",
+                        visualHTML: `<div>🔌</div>`,
+                        options: [
+                            "Electric current—a steady flow of charged electrons driven by voltage.",
+                            "Liquid electricity pumped under pressure from a hydroelectric station.",
+                            "Pure visible light beams bouncing rapidly inside hollow copper tubes."
+                        ],
+                        correctAnswer: "Electric current—a steady flow of charged electrons driven by voltage.",
+                        hint: "Field Clue: A closed conducting circuit allows charged particles to move around the loop—what is that flow called?",
+                        successMsg: "Schema Takeaway: Electric current is the organised flow of electric charge around a complete conducting circuit."
+                    },
+                    {
+                        conceptId: 38,
+                        instruction: "You coil insulated copper wire around an iron nail and connect it to a battery. The nail picks up paperclips, then drops them when disconnected. What have you built?",
+                        visualHTML: `<div>🪛</div>`,
+                        options: [
+                            "An electromagnet—a temporary magnet controlled by electric current.",
+                            "A permanent magnet that stays magnetised forever without a battery.",
+                            "A thermal insulator designed to stop heat from leaving the circuit."
+                        ],
+                        correctAnswer: "An electromagnet—a temporary magnet controlled by electric current.",
+                        hint: "Field Clue: Electric current flowing through a coil generates a controllable magnetic field around the iron core.",
+                        successMsg: "Schema Takeaway: Electricity and magnetism are linked—current through a coil creates a switchable electromagnet."
+                    },
+                    {
+                        conceptId: 39,
+                        instruction: "Every drop of seawater, grain of sand, and living cell is built from tiny chemical units that define each element. What are these fundamental building blocks of matter called?",
+                        visualHTML: `<div>🧱</div>`,
+                        options: [
+                            "Atoms—the basic units of chemical elements that build all materials.",
+                            "Cells—microscopic living organisms that also form rocks and metals.",
+                            "Grains—the smallest specks of dust visible through a hand magnifier."
+                        ],
+                        correctAnswer: "Atoms—the basic units of chemical elements that build all materials.",
+                        hint: "Field Clue: Rocks and metals are not alive, so they aren't made of biological cells—what tiny units form all elements?",
+                        successMsg: "Schema Takeaway: Atoms are the basic building blocks of all chemical elements, bonding together to create all matter."
+                    },
+                    {
+                        conceptId: 40,
+                        instruction: "Zooming into the tiny, dense core at the very centre of an atom, you find positively charged protons and neutral neutrons packed tightly together. What is this core called?",
+                        visualHTML: `<div>🎯</div>`,
+                        options: [
+                            "The nucleus, which holds almost all of an atom's mass at its centre.",
+                            "The orbit, which forms the empty outer boundary around every atom.",
+                            "The circuit, which links neighbouring atoms together with metal wires."
+                        ],
+                        correctAnswer: "The nucleus, which holds almost all of an atom's mass at its centre.",
+                        hint: "Field Clue: Think of the scientific name for the dense central core of an atom where protons and neutrons reside.",
+                        successMsg: "Schema Takeaway: An atom's dense nucleus contains protons and neutrons, accounting for nearly all of the atom's mass."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                stage: "The Stem • Multi-Variable Models",
+                title: "9. Electrons, Spacetime & Light",
+                icon: "🚀",
+                subject: "Modern Physics",
+                characterId: "svg-takahe",
+                questions: [
+                    {
+                        conceptId: 41,
+                        instruction: "Moving rapidly in shells around the positively charged atomic nucleus are tiny, negatively charged particles responsible for chemical bonds and electricity. What are they?",
+                        visualHTML: `<div>💫</div>`,
+                        options: [
+                            "Electrons—lightweight, negatively charged particles around the nucleus.",
+                            "Neutrons—heavy central particles carrying a strong positive charge.",
+                            "Photons—solid rocky moons orbiting around every metal atom's core."
+                        ],
+                        correctAnswer: "Electrons—lightweight, negatively charged particles around the nucleus.",
+                        hint: "Field Clue: Their name shares the same root as 'electricity' because their movement creates electric current.",
+                        successMsg: "Schema Takeaway: Negatively charged electrons occupy the outer regions of atoms and drive both chemistry and electricity."
+                    },
+                    {
+                        conceptId: 42,
+                        instruction: "Albert Einstein modelled space and time as a flexible fabric called spacetime. What happens to spacetime when a massive star like our Sun sits inside it?",
+                        visualHTML: `<div>🎳</div>`,
+                        options: [
+                            "The star's enormous mass curves and warps the surrounding spacetime.",
+                            "The star freezes spacetime completely flat so nearby planets stop.",
+                            "The star punches a permanent hole that pushes every planet away."
+                        ],
+                        correctAnswer: "The star's enormous mass curves and warps the surrounding spacetime.",
+                        hint: "Field Clue: Picture placing a heavy bowling ball onto a stretched trampoline—how does the surface respond?",
+                        successMsg: "Schema Takeaway: In General Relativity, mass and energy curve the fabric of spacetime around them."
+                    },
+                    {
+                        conceptId: 43,
+                        instruction: "Using that spacetime trampoline model, why does Earth continuously orbit around the Sun rather than flying off in a straight line into deep space?",
+                        visualHTML: `<div>☄️</div>`,
+                        options: [
+                            "Earth follows the curved path in spacetime created by the Sun's mass.",
+                            "An invisible metal tether physically links Earth's core to the Sun.",
+                            "Air resistance in outer space slows Earth until it circles the Sun."
+                        ],
+                        correctAnswer: "Earth follows the curved path in spacetime created by the Sun's mass.",
+                        hint: "Field Clue: A rolling marble curves around a heavy bowling ball on a trampoline because the surface itself is curved.",
+                        successMsg: "Schema Takeaway: Gravity can be understood as objects following the curved geometry of spacetime created by mass."
+                    },
+                    {
+                        conceptId: 44,
+                        instruction: "Astronomers in Tekapo measure signals arriving from distant galaxies. What is the universal speed limit—the fastest anything can travel through a vacuum?",
+                        visualHTML: `<div>🌠</div>`,
+                        options: [
+                            "The speed of light—approximately 300,000 km/s through empty space.",
+                            "The speed of sound—about 340 metres per second through calm air.",
+                            "The speed of a rocket—unlimited as long as engineers add extra fuel."
+                        ],
+                        correctAnswer: "The speed of light—approximately 300,000 km/s through empty space.",
+                        hint: "Field Clue: Nothing with mass can reach or exceed the speed of electromagnetic waves in empty space.",
+                        successMsg: "Schema Takeaway: The speed of light in a vacuum (300,000 km/s) is the cosmic speed limit of our universe."
+                    },
+                    {
+                        conceptId: 45,
+                        instruction: "Einstein's famous equation E=mc² explains how stars like our Sun shine for billions of years. What deep connection does this equation reveal?",
+                        visualHTML: `<div>🤝</div>`,
+                        options: [
+                            "Mass and energy are equivalent and can convert into one another.",
+                            "Energy and mass are opposites that can never transform together.",
+                            "Electricity flows only when atoms move faster than light speed."
+                        ],
+                        correctAnswer: "Mass and energy are equivalent and can convert into one another.",
+                        hint: "Field Clue: Notice that E stands for Energy, m stands for mass, and c squared is the speed of light squared—a huge multiplier!",
+                        successMsg: "Schema Takeaway: E=mc² reveals mass–energy equivalence, explaining the immense energy released in nuclear fusion inside stars."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                stage: "The Bloom • Applied Physicist",
+                title: "10. Junior Physicist Challenge",
+                icon: "🔭",
+                subject: "Applied Inquiry",
+                characterId: "svg-piwakawaka",
+                questions: [
+                    {
+                        conceptId: 46,
+                        instruction: "You want to test whether a heavy stone and a lighter stone fall at the same rate when dropped from the same height. Which test design gives reliable evidence?",
+                        visualHTML: `<div>🍎</div>`,
+                        options: [
+                            "Drop two similarly shaped stones of different masses from one height together.",
+                            "Drop a flat paper sheet and a heavy stone from two heights to compare them.",
+                            "Throw the heavier stone downward while gently releasing the lighter stone."
+                        ],
+                        correctAnswer: "Drop two similarly shaped stones of different masses from one height together.",
+                        hint: "Field Clue: Keep shape and starting height identical so air resistance doesn't skew your gravity test.",
+                        successMsg: "Schema Takeaway: Controlling air resistance shows gravity accelerates all objects equally regardless of mass."
+                    },
+                    {
+                        conceptId: 47,
+                        instruction: "At a community recycling centre, engineers need to separate steel food cans from aluminium drink cans automatically on a conveyor belt. Which physics tool solves this?",
+                        visualHTML: `<div>🗝️</div>`,
+                        options: [
+                            "An overhead electromagnet that lifts steel cans and leaves aluminium behind.",
+                            "A bright flat mirror that reflects heavy steel cans into a separate bin.",
+                            "A powerful heater that melts aluminium cans before they reach the belt."
+                        ],
+                        correctAnswer: "An overhead electromagnet that lifts steel cans and leaves aluminium behind.",
+                        hint: "Field Clue: Steel contains iron (magnetic), whereas aluminium is not strongly attracted to magnets.",
+                        successMsg: "Schema Takeaway: Recycling plants use electromagnets to sort ferromagnetic steel from non-magnetic metals efficiently."
+                    },
+                    {
+                        conceptId: 48,
+                        instruction: "When designing a safe bicycle helmet for New Zealand roads, why do engineers line the hard outer shell with crushable foam padding?",
+                        visualHTML: `<div>🛡️</div>`,
+                        options: [
+                            "Foam extends impact time, reducing the peak force transferred to the head.",
+                            "Foam switches off Earth's gravity so riders cannot fall off their bikes.",
+                            "Foam creates a magnetic field that bounces the helmet off the asphalt."
+                        ],
+                        correctAnswer: "Foam extends impact time, reducing the peak force transferred to the head.",
+                        hint: "Field Clue: Spreading a sudden change in momentum over a slightly longer time dramatically lowers impact force.",
+                        successMsg: "Schema Takeaway: Crumple zones and helmet foam absorb kinetic energy and extend collision time to lower impact forces."
+                    },
+                    {
+                        conceptId: 49,
+                        instruction: "Your solar oven melts chocolate slower than your classmate's design. As a Junior Physicist, what is your best next step in the scientific process?",
+                        visualHTML: `<div>🤔</div>`,
+                        options: [
+                            "Compare variables like reflector angle, form a hypothesis, and test one fix.",
+                            "Give up on physics completely because the first prototype warmed slowly.",
+                            "Change five parts at once without measuring temperatures to save time."
+                        ],
+                        correctAnswer: "Compare variables like reflector angle, form a hypothesis, and test one fix.",
+                        hint: "Field Clue: Unexpected results are valuable data—how do scientists pinpoint which design change actually improves performance?",
+                        successMsg: "Schema Takeaway: Physics thrives on curiosity, evidence, and iterative testing—every experiment teaches us something new."
+                    },
+                    {
+                        conceptId: 50,
+                        instruction: "From kaitiaki monitoring river flow to engineers building wind turbines across Aotearoa, why does understanding physics matter in everyday life?",
+                        visualHTML: `<div>👑</div>`,
+                        options: [
+                            "It helps us solve real problems—from clean energy to caring for nature.",
+                            "It is useful only for memorising equations on paper in a quiet room.",
+                            "It applies only to astronauts travelling far outside our solar system."
+                        ],
+                        correctAnswer: "It helps us solve real problems—from clean energy to caring for nature.",
+                        hint: "Field Clue: Think about how forces, energy, waves, and electricity connect to clean technology and caring for Aotearoa.",
+                        successMsg: "Schema Takeaway: Physics is a superpower for curious problem-solvers—empowering you to understand and care for our world!"
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================================================
+           5. CONFETTI, FEEDBACK BANNER & MASTERY STAR HELPERS (Phases 3 & 7)
+           ========================================================================= */
+        function burstEcoPhysicsConfetti(x, y) {
+            const symbols = ['🌿', '⚛️', '⭐', '⚡', '🧭', '✨'];
+            for (let i = 0; i < 24; i++) {
+                const particle = document.createElement('div');
+                particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-2xl sm:text-3xl drop-shadow-md';
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 75 + Math.random() * 145;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 860);
+            }
+        }
+
+        function renderLevelStars(level) {
+            const progressContainer = document.getElementById('level-progress');
+            if (!progressContainer || !level) return;
+            progressContainer.innerHTML = '';
+            level.questions.forEach((q) => {
+                const mastered = GameState.masteredConcepts.has(q.conceptId);
+                const star = document.createElement('span');
+                star.textContent = '⭐';
+                star.className = `text-[11px] sm:text-lg ${mastered ? 'star-filled' : 'star-empty'}`;
+                progressContainer.appendChild(star);
+            });
+        }
+
+        function showFeedbackBanner(type, text, isLastQuestion = false) {
+            const banner = document.getElementById('feedback-banner');
+            const iconEl = document.getElementById('feedback-icon');
+            const textEl = document.getElementById('feedback-text');
+            const advanceWrap = document.getElementById('feedback-advance-wrap');
+            const advanceBtn = document.getElementById('btn-advance-question');
+            if (!banner || !iconEl || !textEl) return;
+
+            GameState.currentFeedbackText = text;
+            banner.classList.remove(
+                'hidden',
+                'bg-amber-50', 'border-amber-300', 'text-amber-950',
+                'bg-emerald-50', 'border-emerald-400', 'text-emerald-950'
+            );
+
+            if (type === 'hint') {
+                banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+                iconEl.textContent = '🧭';
+                textEl.textContent = text;
+                advanceWrap.classList.add('hidden');
+            } else {
+                banner.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+                iconEl.textContent = '✨';
+                textEl.textContent = text;
+                advanceBtn.textContent = isLastQuestion ? 'Complete Stage ⭐' : 'Next Inquiry →';
+                advanceWrap.classList.remove('hidden');
+            }
+        }
+
+        function hideFeedbackBanner() {
+            const banner = document.getElementById('feedback-banner');
+            const advanceWrap = document.getElementById('feedback-advance-wrap');
+            GameState.currentFeedbackText = '';
+            if (banner) banner.classList.add('hidden');
+            if (advanceWrap) advanceWrap.classList.add('hidden');
+        }
+
+        /* =========================================================================
+           6. HUB & LEVEL RENDERING + SELF-PACED IDEMPOTENT ADVANCE (Phases 3, 4 & 7)
+           ========================================================================= */
+        function updateHubProgressBadge() {
+            const badge = document.getElementById('hub-progress-badge');
+            if (!badge) return;
+            badge.textContent = `${GameState.masteredConcepts.size} / 50 Concepts • ${GameState.completedLevels.size} / ${levelsData.length} Stages`;
+        }
+
+        function renderHub() {
+            updateHubProgressBadge();
+            const container = document.getElementById('map-nodes');
+            container.innerHTML = '';
+
+            levelsData.forEach((level) => {
+                const isLocked = !GameState.qaUnlockAll && level.id > GameState.unlockedLevel;
+                const masteredCount = level.questions.filter(q => GameState.masteredConcepts.has(q.conceptId)).length;
+                const isCompleted = GameState.completedLevels.has(level.id) || masteredCount === level.questions.length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `game-btn p-4 sm:p-5 rounded-3xl border-4 border-white text-left flex items-center gap-4 w-full ${
+                    isLocked
+                        ? 'bg-slate-200/90 level-locked text-slate-400'
+                        : 'bg-white/95 hover:bg-emerald-50 shadow-md'
+                }`;
+
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'text-4xl sm:text-5xl drop-shadow-sm shrink-0';
+                iconDiv.textContent = isLocked ? '🔒' : level.icon;
+
+                const bodyDiv = document.createElement('div');
+                bodyDiv.className = 'flex-1 min-w-0';
+
+                const stageDiv = document.createElement('div');
+                stageDiv.className = `text-[11px] sm:text-xs font-bold uppercase tracking-wider ${isLocked ? 'text-slate-400' : 'text-teal-600'}`;
+                stageDiv.textContent = level.stage;
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'font-serif-heading text-lg sm:text-xl text-slate-800 truncate';
+                titleDiv.textContent = level.title;
+
+                const metaDiv = document.createElement('div');
+                metaDiv.className = `text-xs sm:text-sm font-semibold mt-0.5 ${isLocked ? 'text-slate-400' : 'text-emerald-700'}`;
+                metaDiv.textContent = isLocked
+                    ? 'Locked — Complete previous stage'
+                    : (isCompleted ? `⭐ ${masteredCount}/5 • ${level.subject}` : `${masteredCount}/5 • ${level.subject}`);
+
+                bodyDiv.appendChild(stageDiv);
+                bodyDiv.appendChild(titleDiv);
+                bodyDiv.appendChild(metaDiv);
+                btn.appendChild(iconDiv);
+                btn.appendChild(bodyDiv);
+
+                if (!isLocked) {
+                    btn.addEventListener('click', () => {
+                        SoundManager.playClick();
+                        loadLevel(level);
+                    });
+                }
+                container.appendChild(btn);
+            });
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            clearActiveTimeouts();
+            hideLoadingOverlayImmediate();
+            hideFeedbackBanner();
+            SpeechEngine.stop();
+
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.currentQuestionAnswered = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+
+            renderLevelStars(level);
+
+            document.getElementById('level-stage-badge').textContent = `${level.title} • Concept #${currentQ.conceptId} (${GameState.currentQuestionIndex + 1}/${level.questions.length})`;
+            document.getElementById('level-instruction').textContent = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+
+            const charTemplate = document.getElementById(level.characterId);
+            const charEl = document.getElementById('level-character');
+            charEl.innerHTML = charTemplate ? charTemplate.innerHTML : '';
+            charEl.className = 'animate-float transform scale-95 sm:scale-105 origin-bottom filter drop-shadow-xl';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+
+            const pastelThemes = [
+                'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-950',
+                'bg-teal-50 hover:bg-teal-100 border-teal-300 text-teal-950',
+                'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950'
+            ];
+
+            const shuffledOptions = shuffleArray(currentQ.options);
+
+            shuffledOptions.forEach((optText, idx) => {
+                const card = document.createElement('div');
+                card.className = `game-btn option-card ${pastelThemes[idx % pastelThemes.length]} rounded-2xl border-4 w-full shadow-md flex items-center justify-between gap-3 p-3.5 sm:p-4 cursor-pointer`;
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'flex-1 text-left font-bold text-sm sm:text-lg leading-snug break-words';
+                textSpan.textContent = optText;
+
+                const listenBtn = document.createElement('button');
+                listenBtn.type = 'button';
+                listenBtn.dataset.silentClick = 'true';
+                listenBtn.className = 'option-listen-btn shrink-0 bg-white/90 hover:bg-white text-emerald-800 border-2 border-emerald-200 rounded-full w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-base sm:text-lg shadow-sm';
+                listenBtn.title = 'Listen / Stop option audio';
+                listenBtn.setAttribute('aria-label', 'Listen to this option');
+                listenBtn.textContent = '🔊';
+                listenBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    SpeechEngine.toggleSpeak(optText, card, `opt-${currentQ.conceptId}-${idx}`);
+                });
+
+                const submitChoice = () => {
+                    if (card.dataset.disabled === 'true' || GameState.currentQuestionAnswered) return;
+                    SoundManager.playClick();
+                    checkAnswer(optText, level, card);
+                };
+
+                card.addEventListener('click', submitChoice);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        submitChoice();
+                    }
+                });
+
+                card.appendChild(textSpan);
+                card.appendChild(listenBtn);
+                optionsContainer.appendChild(card);
+            });
+
+            document.getElementById('level-playarea').scrollTop = 0;
+        }
+
+        function checkAnswer(selected, level, cardElement) {
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allCards = document.getElementById('level-options').querySelectorAll('.option-card');
+
+            if (selected === currentQ.correctAnswer) {
+                GameState.currentQuestionAnswered = true;
+                GameState.masteredConcepts.add(currentQ.conceptId);
+                renderLevelStars(level);
+                SoundManager.playSuccess();
+
+                allCards.forEach(c => {
+                    c.dataset.disabled = 'true';
+                    c.classList.add('pointer-events-none');
+                });
+
+                cardElement.className = 'game-btn option-card bg-emerald-500 border-emerald-600 text-white rounded-2xl border-4 w-full shadow-xl flex items-center justify-between gap-3 p-3.5 sm:p-4 scale-[1.02] transition-transform duration-300';
+
+                const rect = cardElement.getBoundingClientRect();
+                burstEcoPhysicsConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                charEl.classList.add('animate-bounce-fast');
+
+                const isLastQuestion = GameState.currentQuestionIndex === level.questions.length - 1;
+                showFeedbackBanner('success', currentQ.successMsg, isLastQuestion);
+                SpeechEngine.speak(currentQ.successMsg, document.getElementById('feedback-banner'), `feedback-${currentQ.conceptId}`);
+            } else {
+                SoundManager.playError();
+
+                const originalClass = cardElement.className;
+                cardElement.className = 'game-btn option-card bg-rose-500 border-rose-600 text-white rounded-2xl border-4 w-full shadow-md flex items-center justify-between gap-3 p-3.5 sm:p-4';
+                scheduleTimeout(() => {
+                    if (cardElement.dataset.disabled !== 'true') {
+                        cardElement.className = originalClass;
+                    }
+                }, 550);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth;
+                charEl.classList.add('error-shake');
+                scheduleTimeout(() => {
+                    charEl.classList.remove('error-shake');
+                    charEl.classList.add('animate-float');
+                }, 430);
+
+                showFeedbackBanner('hint', currentQ.hint, false);
+                SpeechEngine.speak(currentQ.hint, document.getElementById('feedback-banner'), `hint-${currentQ.conceptId}`);
+            }
+        }
+
+        function advanceCurrentQuestion() {
+            if (!GameState.currentLevelObj || !GameState.currentQuestionAnswered) return;
+            if (GameState.hasAdvancedCurrentQuestion || GameState.isTransitioning) return;
+
+            GameState.hasAdvancedCurrentQuestion = true;
+            GameState.isTransitioning = true;
+            SpeechEngine.stop();
+            SoundManager.playClick();
+
+            const level = GameState.currentLevelObj;
+
+            if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                const loader = document.getElementById('loading-overlay');
+                loader.classList.remove('hidden');
+                loader.classList.add('flex', 'pointer-events-auto');
+                scheduleTimeout(() => loader.classList.remove('opacity-0'), 15);
+
+                scheduleTimeout(() => {
+                    GameState.currentQuestionIndex++;
+                    loadLevel(level, true);
+                }, 650);
+            } else {
+                GameState.completedLevels.add(level.id);
+                if (GameState.unlockedLevel === level.id && level.id < levelsData.length) {
+                    GameState.unlockedLevel++;
+                }
+                GameState.isTransitioning = false;
+
+                if (level.id === levelsData.length) {
+                    const modal = document.getElementById('modal-finale');
+                    modal.classList.remove('hidden');
+                    scheduleTimeout(() => document.getElementById('finale-box').classList.remove('scale-90'), 15);
+                    SpeechEngine.speak("Tino pai rawa atu! You completed Kākāpō's Core 50 Advanced Physics Journey!", null, 'finale');
+                } else {
+                    const modal = document.getElementById('modal-success');
+                    modal.classList.remove('hidden');
+                    scheduleTimeout(() => document.getElementById('success-box').classList.remove('scale-90'), 15);
+                    SpeechEngine.speak('Ka pai! Stage complete! Ready for the next physics field stage.', null, 'stage-complete');
+                }
+            }
+        }
+
+        function restartJourneyAndResetQa() {
+            clearActiveTimeouts();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.unlockedLevel = 1;
+            GameState.qaUnlockAll = false;
+            GameState.masteredConcepts.clear();
+            GameState.completedLevels.clear();
+
+            const qaBtn = document.getElementById('btn-qa-unlock');
+            if (qaBtn) {
+                qaBtn.textContent = '🔓 QA Unlock All: OFF';
+                qaBtn.classList.remove('bg-amber-300');
+                qaBtn.classList.add('bg-amber-100');
+            }
+
+            document.getElementById('finale-box').classList.add('scale-90');
+            setTimeout(() => document.getElementById('modal-finale').classList.add('hidden'), 180);
+            returnToHub();
+        }
+
+        function returnToHub() {
+            clearActiveTimeouts();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.currentScreen = 'hub';
+            GameState.currentQuestionAnswered = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+            document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+            renderHub();
+        }
+
+        function closeEducatorModal() {
+            const modal = document.getElementById('modal-educator');
+            if (!modal || modal.classList.contains('hidden')) return;
+            SpeechEngine.stop();
+            document.getElementById('educator-box').classList.add('scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 180);
+        }
+
+        /* =========================================================================
+           7. INITIALIZATION & SINGLE-BOUND EVENT LISTENERS (Phase 0 & Phase 5)
+           ========================================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            const kakapoMarkup = document.getElementById('svg-kakapo').innerHTML;
+            document.getElementById('hub-kakapo-badge').innerHTML = kakapoMarkup.replace('w-28 h-28 sm:w-44 sm:h-44', 'w-14 h-14 sm:w-16 sm:h-16');
+            document.getElementById('finale-kakapo').innerHTML = kakapoMarkup;
+
+            // Unblocked Back to Hub
+            document.getElementById('btn-back').addEventListener('click', () => {
+                SoundManager.playClick();
+                returnToHub();
+            });
+
+            // Self-paced Advance Button
+            document.getElementById('btn-advance-question').addEventListener('click', () => {
+                advanceCurrentQuestion();
+            });
+
+            // Feedback Audio Replay Toggle
+            document.getElementById('btn-listen-feedback').addEventListener('click', () => {
+                if (!GameState.currentFeedbackText) return;
+                SpeechEngine.toggleSpeak(GameState.currentFeedbackText, document.getElementById('feedback-banner'), 'feedback-replay');
+            });
+
+            // Level Success Modal -> Hub
+            document.getElementById('btn-next').addEventListener('click', () => {
+                SoundManager.playClick();
+                document.getElementById('success-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-success').classList.add('hidden'), 180);
+                returnToHub();
+            });
+
+            // Finale Modal -> Full QA & Progress Reset
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                SoundManager.playClick();
+                restartJourneyAndResetQa();
+            });
+
+            // QA Unlock All Toggle
+            document.getElementById('btn-qa-unlock').addEventListener('click', (e) => {
+                GameState.qaUnlockAll = !GameState.qaUnlockAll;
+                e.currentTarget.textContent = GameState.qaUnlockAll ? '🔓 QA Unlock All: ON' : '🔓 QA Unlock All: OFF';
+                e.currentTarget.classList.toggle('bg-amber-300', GameState.qaUnlockAll);
+                e.currentTarget.classList.toggle('bg-amber-100', !GameState.qaUnlockAll);
+                SoundManager.playClick();
+                renderHub();
+            });
+
+            // Speech Speed Toggle (0.96× / 0.84× / 1.08×)
+            document.getElementById('btn-speed').addEventListener('click', (e) => {
+                GameState.speedIndex = (GameState.speedIndex + 1) % GameState.speedOptions.length;
+                const current = GameState.speedOptions[GameState.speedIndex];
+                e.currentTarget.textContent = current.label;
+                e.currentTarget.title = `Speech Speed: ${current.name} (${current.label})`;
+                SoundManager.playClick();
+            });
+
+            // Decoupled SFX Toggle (silent click)
+            document.getElementById('btn-sfx').addEventListener('click', () => {
+                SoundManager.toggleSfx();
+            });
+
+            // Decoupled Music Toggle (silent click)
+            document.getElementById('btn-music').addEventListener('click', () => {
+                SoundManager.toggleMusic();
+            });
+
+            // Top-Right Read-Aloud Toggle (silent click)
+            document.getElementById('btn-speech').addEventListener('click', () => {
+                if (GameState.currentScreen === 'hub') {
+                    const hubText = document.getElementById('hub-instruction').textContent;
+                    SpeechEngine.toggleSpeak(hubText, document.getElementById('hub-instruction'), 'hub-prompt');
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(q.instruction, document.getElementById('instruction-box'), `prompt-${q.conceptId}`);
+                }
+            });
+
+            // Speech Bubble Prompt Toggle (Click + Enter/Space, silent click)
+            const instructionBox = document.getElementById('instruction-box');
+            const triggerPromptSpeak = () => {
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(q.instruction, instructionBox, `prompt-${q.conceptId}`);
+                }
+            };
+            instructionBox.addEventListener('click', triggerPromptSpeak);
+            instructionBox.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerPromptSpeak();
+                }
+            });
+
+            // Educator Notes Modal Open (guarded by isTransitioning, halts speech)
+            document.getElementById('btn-educator').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                SpeechEngine.stop();
+                SoundManager.playClick();
+                SpeechEngine.loadVoices();
+                document.getElementById('modal-educator').classList.remove('hidden');
+                setTimeout(() => document.getElementById('educator-box').classList.remove('scale-90'), 15);
+            });
+
+            document.getElementById('btn-close-educator').addEventListener('click', () => {
+                SoundManager.playClick();
+                closeEducatorModal();
+            });
+
+            // Backdrop click dismissal for Educator Modal
+            document.getElementById('modal-educator').addEventListener('click', (e) => {
+                if (e.target.id === 'modal-educator') {
+                    closeEducatorModal();
+                }
+            });
+
+            // Voice Selector & Physics-Tailored Test Read-Aloud
+            document.getElementById('voice-select').addEventListener('change', (e) => {
+                const chosen = SpeechEngine.availableEnglishVoices.find(v => v.name === e.target.value);
+                if (chosen) {
+                    SpeechEngine.selectedVoice = chosen;
+                    SpeechEngine.updateVoiceBadge();
+                }
+            });
+
+            document.getElementById('btn-test-voice').addEventListener('click', (e) => {
+                SpeechEngine.toggleSpeak(
+                    "Kia ora! Welcome to Kākāpō's Advanced Physics Journey across Aotearoa. Today we investigate aerofoil lift, Maglev repulsion, 300,000 km/s light speed, and E=mc².",
+                    e.currentTarget,
+                    'test-voice'
+                );
+            });
+
+            // Global Keyboard Shortcuts: Escape closes Educator Modal; Enter advances answered question without hijacking other focused buttons
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeEducatorModal();
+                } else if (e.key === 'Enter') {
+                    const educatorOpen = !document.getElementById('modal-educator').classList.contains('hidden');
+                    const activeEl = document.activeElement;
+                    const onOtherControl = activeEl && activeEl !== document.body && activeEl.id !== 'btn-advance-question' && activeEl.matches('button, a, select, input, [role="button"]');
+                    if (!educatorOpen && !onOtherControl && GameState.currentScreen === 'level' && GameState.currentQuestionAnswered && !GameState.hasAdvancedCurrentQuestion) {
+                        e.preventDefault();
+                        advanceCurrentQuestion();
+                    }
+                }
+            });
+
+            renderHub();
+        });
+    </script>
+</body>
+</html>
